@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-// Owner: Elshod. Starter theme with colors picked from the Figma frames.
-// Refine text styles, cards and chips here. Screens take colors from
-// Theme.of(context) or AppColors, never hardcoded values.
+// Owner: Elshod. Colors and text styles picked from the Figma frames.
+// Screens take colors from Theme.of(context) or AppColors, never hardcoded
+// values.
 
 abstract final class AppColors {
   static const background = Color(0xFF0B0D11);
   static const surface = Color(0xFF14171D);
+  static const surfaceRaised = Color(0xFF1C2027);
   static const navBar = Color(0xFF0E1015);
   static const border = Color(0xFF262B33);
   static const inputBorder = Color(0xFF323843);
@@ -27,6 +28,10 @@ abstract final class AppColors {
   static const deadlineSoft = primarySoft;
   static const note = textMuted;
   static const noteSoft = Color(0xFF1F2329);
+
+  // Free rooms: green for an hour or more, amber for less.
+  static const free = Color(0xFF3DD68C);
+  static const freeSoft = Color(0xFF12291F);
 }
 
 abstract final class AppTheme {
@@ -45,6 +50,7 @@ abstract final class AppTheme {
       onSurfaceVariant: AppColors.textMuted,
       surfaceContainerLowest: AppColors.navBar,
       surfaceContainer: AppColors.surface,
+      surfaceContainerHigh: AppColors.surfaceRaised,
       outline: AppColors.inputBorder,
       outlineVariant: AppColors.border,
     );
@@ -58,6 +64,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
+      textTheme: _textTheme,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
@@ -68,6 +75,7 @@ abstract final class AppTheme {
         color: AppColors.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: const BorderSide(color: AppColors.border),
@@ -104,6 +112,16 @@ abstract final class AppTheme {
           textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.text,
+          side: const BorderSide(color: AppColors.inputBorder),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+      ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           backgroundColor: AppColors.surface,
@@ -117,6 +135,70 @@ abstract final class AppTheme {
           ),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
+      ),
+      // FilterChip on Deadlines and ChoiceChip on Free rooms and Post update.
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.surface,
+        selectedColor: AppColors.primarySoft,
+        showCheckmark: false,
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? AppColors.primary
+                : AppColors.inputBorder,
+            width: 1.5,
+          ),
+        ),
+        // Chips read the label color as a WidgetStateColor, so the color
+        // changes with the selection while the rest of the style stays.
+        labelStyle: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? AppColors.text
+                : AppColors.textMuted,
+          ),
+        ),
+      ),
+      // Updates / Deadlines tabs on Course detail.
+      tabBarTheme: const TabBarThemeData(
+        labelColor: AppColors.text,
+        unselectedLabelColor: AppColors.textFaint,
+        indicatorColor: AppColors.primary,
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: AppColors.border,
+        labelStyle: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        unselectedLabelStyle: TextStyle(
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      // Update cards expand in place, without the default borders.
+      expansionTileTheme: const ExpansionTileThemeData(
+        shape: Border(),
+        collapsedShape: Border(),
+        tilePadding: EdgeInsets.fromLTRB(18, 8, 18, 8),
+        childrenPadding: EdgeInsets.fromLTRB(18, 0, 18, 16),
+        iconColor: AppColors.textMuted,
+        collapsedIconColor: AppColors.textFaint,
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.primary,
+        linearTrackColor: AppColors.border,
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.surfaceRaised,
+        contentTextStyle: TextStyle(color: AppColors.text, fontSize: 15),
+        actionTextColor: AppColors.primary,
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.navBar,
@@ -142,4 +224,50 @@ abstract final class AppTheme {
       dividerTheme: const DividerThemeData(color: AppColors.border),
     );
   }
+
+  /// Text sizes from the Figma frames. Screens use them as
+  /// `Theme.of(context).textTheme.headlineMedium`.
+  static const _textTheme = TextTheme(
+    // Page titles: "Today, Oct 22", "Deadlines", "Free rooms".
+    headlineMedium: TextStyle(
+      fontSize: 32,
+      fontWeight: FontWeight.w700,
+      color: AppColors.text,
+      height: 1.15,
+    ),
+    // Course and room titles on their own screens.
+    headlineSmall: TextStyle(
+      fontSize: 26,
+      fontWeight: FontWeight.w700,
+      color: AppColors.text,
+    ),
+    // Big text on cards, such as the room name on Free rooms.
+    titleLarge: TextStyle(
+      fontSize: 22,
+      fontWeight: FontWeight.w700,
+      color: AppColors.text,
+    ),
+    // Card headlines: "Lab 3 submission".
+    titleMedium: TextStyle(
+      fontSize: 17,
+      fontWeight: FontWeight.w600,
+      color: AppColors.text,
+    ),
+    bodyLarge: TextStyle(fontSize: 16, color: AppColors.text),
+    bodyMedium: TextStyle(fontSize: 15, color: AppColors.textMuted),
+    bodySmall: TextStyle(fontSize: 13, color: AppColors.textFaint),
+    // Section labels: "TODAY'S CLASSES".
+    labelMedium: TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 1.2,
+      color: AppColors.textMuted,
+    ),
+    // Tags: "ROOM CHANGE".
+    labelSmall: TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 1,
+    ),
+  );
 }
