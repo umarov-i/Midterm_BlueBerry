@@ -5,23 +5,10 @@ import '../app.dart';
 import '../models/app_user.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
+import '../utils/validators.dart';
 
 // Screen 1 · Login. Owner: Mardon.
 // Figma: "1. Login — Student", "1b. Login — Professor".
-
-String? validateNewuuEmail(String? value) {
-  final email = value?.trim().toLowerCase() ?? '';
-  if (email.isEmpty) return 'Enter your university email';
-  if (!RegExp(r'^[^@\s]+@newuu\.uz$').hasMatch(email)) {
-    return 'Use your @newuu.uz email';
-  }
-  return null;
-}
-
-String? validatePassword(String? value) {
-  if ((value ?? '').length < 6) return 'At least 6 characters';
-  return null;
-}
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
