@@ -5,6 +5,7 @@ Small pure functions that several screens or providers share. Nothing here holds
 ## Files
 
 - `formatters.dart`: turns dates, times and durations into the text the Figma frames use, such as `formatTimeRange(600, 680)` → `10:00–11:20`, `formatDuration(140)` → `2 h 20 min` and `formatPostedAt` → `06:17`, `Yesterday` or `Oct 8`. Also `daysBetween`, which counts calendar days between two times.
+- `validators.dart`: the Login form validators. `validateNewuuEmail` accepts only `@newuu.uz` addresses and `validatePassword` needs at least 6 characters. Each returns an error message, or null when the value is fine.
 
 ## Flow
 

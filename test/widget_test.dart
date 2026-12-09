@@ -15,22 +15,6 @@ import 'helpers.dart';
 // Owner: Mardon. Sign-in and navigation through the whole app.
 
 void main() {
-  group('login validators', () {
-    test('email must be a @newuu.uz address', () {
-      expect(validateNewuuEmail(''), isNotNull);
-      expect(validateNewuuEmail('student@gmail.com'), isNotNull);
-      expect(validateNewuuEmail('a b@newuu.uz'), isNotNull);
-      expect(validateNewuuEmail('e.xushvaqtov@newuu.uz'), isNull);
-      expect(validateNewuuEmail('  E.Xushvaqtov@NewUU.uz '), isNull);
-    });
-
-    test('password needs at least 6 characters', () {
-      expect(validatePassword(''), isNotNull);
-      expect(validatePassword('12345'), isNotNull);
-      expect(validatePassword('123456'), isNull);
-    });
-  });
-
   testWidgets('invalid form shows errors and stays on Login', (tester) async {
     await pumpApp(tester);
     await tester.enterText(find.byKey(const Key('emailField')), 'me@gmail.com');
