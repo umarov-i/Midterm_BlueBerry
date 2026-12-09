@@ -1,10 +1,18 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:blueberry/app.dart';
+import 'package:blueberry/models/app_user.dart';
+import 'package:blueberry/providers/auth_provider.dart';
+import 'package:blueberry/screens/course_detail_screen.dart';
 import 'package:blueberry/screens/home_shell.dart';
 import 'package:blueberry/screens/login_screen.dart';
+import 'package:blueberry/screens/post_update_screen.dart';
+import 'package:blueberry/screens/room_schedule_screen.dart';
+
+import 'helpers.dart';
+
+// Owner: Mardon. Sign-in and navigation through the whole app.
 
 void main() {
   group('login validators', () {
@@ -23,24 +31,8 @@ void main() {
     });
   });
 
-  Future<void> signIn(WidgetTester tester, {required bool asProfessor}) async {
-    await tester.pumpWidget(const ProviderScope(child: BlueBerryApp()));
-    if (asProfessor) {
-      await tester.tap(find.text('Professor'));
-      await tester.pump();
-    }
-    await tester.enterText(
-      find.byKey(const Key('emailField')),
-      'e.xushvaqtov@newuu.uz',
-    );
-    await tester.enterText(find.byKey(const Key('passwordField')), 'secret1');
-    await tester.ensureVisible(find.text('Sign in'));
-    await tester.tap(find.text('Sign in'));
-    await tester.pumpAndSettle();
-  }
-
   testWidgets('invalid form shows errors and stays on Login', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: BlueBerryApp()));
+    await pumpApp(tester);
     await tester.enterText(find.byKey(const Key('emailField')), 'me@gmail.com');
     await tester.ensureVisible(find.text('Sign in'));
     await tester.tap(find.text('Sign in'));
@@ -52,38 +44,49 @@ void main() {
   });
 
   testWidgets('student signs in, sees 3 tabs and no + button', (tester) async {
-    await signIn(tester, asProfessor: false);
+    await pumpApp(tester);
+    await signInThroughForm(tester, asProfessor: false);
 
     expect(find.byType(HomeShell), findsOneWidget);
     expect(find.byType(LoginScreen), findsNothing);
-    expect(find.text('Signed in as E Xushvaqtov (student)'), findsOneWidget);
     expect(find.byType(NavigationDestination), findsNWidgets(3));
     expect(find.byType(FloatingActionButton), findsNothing);
+
+    final user = containerOf(tester).read(authProvider);
+    expect(user?.email, 'e.xushvaqtov@newuu.uz');
+    expect(user?.role, UserRole.student);
   });
 
   testWidgets('professor gets the + button, which opens Post update', (
     tester,
   ) async {
-    await signIn(tester, asProfessor: true);
+    await pumpApp(tester);
+    await signInThroughForm(tester, asProfessor: true);
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    expect(find.text('Post update · Elshod is building this'), findsOneWidget);
+    expect(find.byType(PostUpdateScreen), findsOneWidget);
   });
 
   testWidgets('routes pass their argument to the screen', (tester) async {
-    await signIn(tester, asProfessor: false);
+    await pumpApp(tester);
+    await signInThroughForm(tester, asProfessor: false);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
 
-    await tester.tap(find.text('Open CS301'));
+    navigator.pushNamed(AppRoutes.course, arguments: 'CS301');
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'CS301'), findsOneWidget);
+    final course = tester.widget<CourseDetailScreen>(
+      find.byType(CourseDetailScreen),
+    );
+    expect(course.courseId, 'CS301');
 
-    await tester.pageBack();
+    navigator.pop();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Rooms'));
+    navigator.pushNamed(AppRoutes.room, arguments: 'B-204');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Open B-204'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'B-204'), findsOneWidget);
+    final room = tester.widget<RoomScheduleScreen>(
+      find.byType(RoomScheduleScreen),
+    );
+    expect(room.room, 'B-204');
   });
 }
