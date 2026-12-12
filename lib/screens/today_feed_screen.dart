@@ -1,54 +1,235 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../app.dart';
-import '../providers/auth_provider.dart';
+import '../models/course.dart';
+import '../models/course_update.dart';
+import '../theme/app_theme.dart';
+import '../utils/formatters.dart';
+import 'update_type_tag.dart';
 
-// Screen 2 · Today feed. Owner: Istamjon.
-// Today's classes and new updates for the user's courses, newest first.
-// Figma: "2. Today — Student", "2b. Today — Professor",
-// "2c. Today — Professor (after posting)".
-//
-// Placeholder from the project skeleton. Replace everything below.
+// Owner: Istamjon. Used by the Today feed and Course detail.
 
-class TodayFeedScreen extends ConsumerWidget {
-  const TodayFeedScreen({super.key});
+/// One update as an expandable card: the type tag, when it was posted, the
+/// course and headline, and a line of details. Tapping the card shows more,
+/// such as the new room and building of a room change.
+class UpdateCard extends StatelessWidget {
+  const UpdateCard({
+    super.key,
+    required this.update,
+    required this.course,
+    required this.now,
+    this.showSeenBy = false,
+    this.onCourseTap,
+  });
+
+  final CourseUpdate update;
+
+  /// The update's course, or null while courses are still loading.
+  final Course? course;
+
+  /// The current time, for "06:17", "Yesterday" or "Oct 8".
+  final DateTime now;
+
+  /// Shows "Seen by 41 of 46 students" with a bar, for the professor who
+  /// posted the update.
+  final bool showSeenBy;
+
+  /// Called when the course code is tapped, to open Course detail.
+  final VoidCallback? onCourseTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authProvider);
+  Widget build(BuildContext context) {
+    final (color, _) = updateTypeColors(update.type);
+    final textTheme = Theme.of(context).textTheme;
+    final subtitle = update.type == UpdateType.deadline && update.dueAt != null
+        ? formatDue(update.dueAt!)
+        : update.details;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Today')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Signed in as ${user?.name} (${user?.role.name})'),
-            const SizedBox(height: 4),
-            const Text('Today feed · Istamjon is building this'),
-            const SizedBox(height: 16),
-            // Temporary link so Course detail can be opened before this screen exists.
-            OutlinedButton(
-              onPressed: () => Navigator.pushNamed(
-                context,
-                AppRoutes.course,
-                arguments: 'CS301',
+    return Card(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: color, width: 4)),
+        ),
+        child: ExpansionTile(
+          showTrailingIcon: false,
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  UpdateTypeTag(update.type),
+                  const Spacer(),
+                  Text(
+                    formatPostedAt(update.postedAt, now),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textFaint,
+                    ),
+                  ),
+                ],
               ),
-              child: const Text('Open CS301'),
-            ),
+              const SizedBox(height: 10),
+              _CourseHeadline(
+                code: course?.code ?? update.courseId,
+                headline: update.headline,
+                onCourseTap: onCourseTap,
+              ),
+            ],
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (subtitle.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    subtitle,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ),
+              if (showSeenBy)
+                _SeenBy(
+                  seen: update.seenCount,
+                  total: course?.studentCount ?? 0,
+                  color: color,
+                ),
+            ],
+          ),
+          children: [
+            const Divider(height: 1),
+            // A deadline's subtitle is its due date, so its message goes here.
+            if (update.type == UpdateType.deadline)
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Text(update.message, style: textTheme.bodyLarge),
+              ),
+            const SizedBox(height: 14),
+            _Facts(facts: _facts()),
           ],
         ),
       ),
-      floatingActionButton: (user?.isProfessor ?? false)
-          ? FloatingActionButton(
-              tooltip: 'Post update',
-              // Istamjon: add the returned update with
-              // ref.read(updatesProvider.notifier).add(result).
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.post),
-              child: const Icon(Icons.add),
-            )
-          : null,
+    );
+  }
+
+  /// The label and value pairs shown when the card is expanded.
+  List<(String, String)> _facts() {
+    final date = update.affectedDate;
+    final due = update.dueAt;
+    return switch (update.type) {
+      UpdateType.roomChange => [
+        ('New room', update.newRoom ?? '–'),
+        ('Date', date == null ? '–' : formatShortDate(date)),
+        ('Building', update.newRoom?.split('-').first ?? '–'),
+      ],
+      UpdateType.cancellation => [
+        ('Date', date == null ? '–' : formatShortDate(date)),
+        ('Course', course?.title ?? update.courseId),
+      ],
+      UpdateType.deadline => [
+        ('Due', due == null ? '–' : formatShortDate(due)),
+        ('Time', due == null ? '–' : formatClock(due)),
+        ('Course', course?.title ?? update.courseId),
+      ],
+      UpdateType.note => [
+        ('Course', course?.title ?? update.courseId),
+        ('Professor', course?.professorName ?? '–'),
+      ],
+    };
+  }
+}
+
+/// "CS301 · Moved to B-204", with the course code in blue and tappable.
+class _CourseHeadline extends StatelessWidget {
+  const _CourseHeadline({
+    required this.code,
+    required this.headline,
+    required this.onCourseTap,
+  });
+
+  final String code;
+  final String headline;
+  final VoidCallback? onCourseTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleLarge
+        ?.copyWith(fontSize: 19, fontWeight: FontWeight.w600);
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        GestureDetector(
+          onTap: onCourseTap,
+          child: Text(code, style: style?.copyWith(color: AppColors.primary)),
+        ),
+        Text(' · ', style: style?.copyWith(color: AppColors.textMuted)),
+        Text(headline, style: style),
+      ],
+    );
+  }
+}
+
+/// "Seen by 41 of 46 students" and a bar that fills up as students read it.
+class _SeenBy extends StatelessWidget {
+  const _SeenBy({required this.seen, required this.total, required this.color});
+
+  final int seen;
+  final int total;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.done_all, size: 18, color: AppColors.free),
+              const SizedBox(width: 8),
+              Text(
+                'Seen by $seen of $total students',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          LinearProgressIndicator(
+            value: total == 0 ? 0 : seen / total,
+            color: color,
+            minHeight: 4,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Small uppercase labels with a value under each: NEW ROOM B-204.
+class _Facts extends StatelessWidget {
+  const _Facts({required this.facts});
+
+  final List<(String, String)> facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Wrap(
+      spacing: 32,
+      runSpacing: 12,
+      children: [
+        for (final (label, value) in facts)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label.toUpperCase(), style: textTheme.labelMedium),
+              const SizedBox(height: 4),
+              Text(value, style: textTheme.titleMedium),
+            ],
+          ),
+      ],
     );
   }
 }
