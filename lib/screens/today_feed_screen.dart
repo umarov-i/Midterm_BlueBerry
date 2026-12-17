@@ -13,6 +13,7 @@ import '../providers/today_provider.dart';
 import '../providers/updates_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/ai_summary_card.dart';
 import '../widgets/async_value_view.dart';
 import '../widgets/section_label.dart';
 import '../widgets/update_card.dart';
@@ -162,6 +163,8 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 20),
           _ChangesBanner(count: feed.changeCount),
         ],
+        const SizedBox(height: 16),
+        const AiSummaryCard(),
         SectionLabel(isProfessor ? 'Your classes today' : "Today's classes"),
         _ClassesRow(classes: feed.classes),
         SectionLabel(isProfessor ? 'Your posts' : 'Updates'),
