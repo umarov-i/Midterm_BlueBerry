@@ -1,235 +1,338 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/course.dart';
+import '../app.dart';
+import '../models/app_user.dart';
 import '../models/course_update.dart';
+import '../models/scheduled_class.dart';
+import '../providers/auth_provider.dart';
+import '../providers/clock_provider.dart';
+import '../providers/courses_provider.dart';
+import '../providers/timetable_provider.dart';
+import '../providers/today_provider.dart';
+import '../providers/updates_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
-import 'update_type_tag.dart';
+import '../widgets/async_value_view.dart';
+import '../widgets/section_label.dart';
+import '../widgets/update_card.dart';
 
-// Owner: Istamjon. Used by the Today feed and Course detail.
+// Screen 2 · Today feed. Owner: Istamjon.
+// Today's classes and recent updates for the user's courses, newest first.
+// Figma: "2. Today — Student", "2b. Today — Professor",
+// "2c. Today — Professor (after posting)".
 
-/// One update as an expandable card: the type tag, when it was posted, the
-/// course and headline, and a line of details. Tapping the card shows more,
-/// such as the new room and building of a room change.
-class UpdateCard extends StatelessWidget {
-  const UpdateCard({
-    super.key,
-    required this.update,
-    required this.course,
-    required this.now,
-    this.showSeenBy = false,
-    this.onCourseTap,
-  });
+class TodayFeedScreen extends ConsumerWidget {
+  const TodayFeedScreen({super.key});
 
-  final CourseUpdate update;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider);
+    final feed = ref.watch(todayFeedProvider);
+    final isProfessor = user?.isProfessor ?? false;
 
-  /// The update's course, or null while courses are still loading.
-  final Course? course;
+    return Scaffold(
+      body: SafeArea(
+        child: AsyncValueView(
+          value: feed,
+          onRetry: () {
+            ref.invalidate(timetableProvider);
+            ref.invalidate(updatesProvider);
+            ref.invalidate(coursesProvider);
+          },
+          builder: (feed) => _FeedList(feed: feed, user: user),
+        ),
+      ),
+      floatingActionButton: isProfessor
+          ? FloatingActionButton(
+              tooltip: 'Post update',
+              onPressed: () => _postUpdate(context, ref),
+              child: const Icon(Icons.add),
+            )
+          : null,
+    );
+  }
 
-  /// The current time, for "06:17", "Yesterday" or "Oct 8".
+  /// Opens Post update and saves the update it returns.
+  Future<void> _postUpdate(BuildContext context, WidgetRef ref) async {
+    final result = await Navigator.pushNamed(context, AppRoutes.post);
+    if (result is! CourseUpdate || !context.mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(updatesProvider.notifier).add(result);
+      messenger.showSnackBar(
+        SnackBar(content: Text('Posted to ${result.courseId}')),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text("Couldn't post the update. Try again.")),
+      );
+    }
+  }
+}
+
+/// The header, today's classes, then one card per update.
+class _FeedList extends ConsumerWidget {
+  const _FeedList({required this.feed, required this.user});
+
+  final TodayFeed feed;
+  final AppUser? user;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.watch(clockProvider)();
+    final courses = ref.watch(coursesByIdProvider).value ?? const {};
+    final isProfessor = user?.isProfessor ?? false;
+    final updates = feed.updates;
+
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
+      // The header, then the updates, or one empty message instead of them.
+      itemCount: 1 + (updates.isEmpty ? 1 : updates.length),
+      itemBuilder: (context, index) {
+        if (index == 0) return _Header(feed: feed, user: user, now: now);
+        if (updates.isEmpty) {
+          return const EmptyState(
+            message: 'No updates this week',
+            icon: Icons.notifications_none,
+          );
+        }
+        final update = updates[index - 1];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: UpdateCard(
+            key: ValueKey(update.id),
+            update: update,
+            course: courses[update.courseId],
+            now: now,
+            showSeenBy: isProfessor,
+            onCourseTap: () => Navigator.pushNamed(
+              context,
+              AppRoutes.course,
+              arguments: update.courseId,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.feed, required this.user, required this.now});
+
+  final TodayFeed feed;
+  final AppUser? user;
   final DateTime now;
-
-  /// Shows "Seen by 41 of 46 students" with a bar, for the professor who
-  /// posted the update.
-  final bool showSeenBy;
-
-  /// Called when the course code is tapped, to open Course detail.
-  final VoidCallback? onCourseTap;
 
   @override
   Widget build(BuildContext context) {
-    final (color, _) = updateTypeColors(update.type);
     final textTheme = Theme.of(context).textTheme;
-    final subtitle = update.type == UpdateType.deadline && update.dueAt != null
-        ? formatDue(update.dueAt!)
-        : update.details;
+    final isProfessor = user?.isProfessor ?? false;
+    final weekday = weekdayName(now.weekday);
 
-    return Card(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(left: BorderSide(color: color, width: 4)),
-        ),
-        child: ExpansionTile(
-          showTrailingIcon: false,
-          expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  UpdateTypeTag(update.type),
-                  const Spacer(),
                   Text(
-                    formatPostedAt(update.postedAt, now),
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textFaint,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              _CourseHeadline(
-                code: course?.code ?? update.courseId,
-                headline: update.headline,
-                onCourseTap: onCourseTap,
-              ),
-            ],
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (subtitle.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    subtitle,
+                    isProfessor ? '$weekday · Professor' : weekday,
                     style: textTheme.bodyLarge?.copyWith(
                       color: AppColors.textMuted,
                     ),
                   ),
-                ),
-              if (showSeenBy)
-                _SeenBy(
-                  seen: update.seenCount,
-                  total: course?.studentCount ?? 0,
-                  color: color,
-                ),
-            ],
-          ),
-          children: [
-            const Divider(height: 1),
-            // A deadline's subtitle is its due date, so its message goes here.
-            if (update.type == UpdateType.deadline)
-              Padding(
-                padding: const EdgeInsets.only(top: 14),
-                child: Text(update.message, style: textTheme.bodyLarge),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Today, ${formatMonthDay(now)}',
+                    style: textTheme.headlineMedium,
+                  ),
+                ],
               ),
-            const SizedBox(height: 14),
-            _Facts(facts: _facts()),
+            ),
+            if (user != null) _Avatar(user: user!),
+          ],
+        ),
+        if (!isProfessor && feed.changeCount > 0) ...[
+          const SizedBox(height: 20),
+          _ChangesBanner(count: feed.changeCount),
+        ],
+        SectionLabel(isProfessor ? 'Your classes today' : "Today's classes"),
+        _ClassesRow(classes: feed.classes),
+        SectionLabel(isProfessor ? 'Your posts' : 'Updates'),
+      ],
+    );
+  }
+}
+
+/// Initials in a circle: blue for students, green for professors.
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.user});
+
+  final AppUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    final professor = user.isProfessor;
+    return CircleAvatar(
+      radius: 28,
+      backgroundColor: professor ? AppColors.freeSoft : AppColors.primarySoft,
+      child: Text(
+        user.initials,
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
+/// "● 2 changes to your classes today".
+class _ChangesBanner extends StatelessWidget {
+  const _ChangesBanner({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        child: Row(
+          children: [
+            const Icon(Icons.circle, size: 10, color: AppColors.roomChange),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: count == 1 ? '1 change' : '$count changes',
+                      style: const TextStyle(
+                        color: AppColors.text,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const TextSpan(text: ' to your classes today'),
+                  ],
+                ),
+                style: textTheme.bodyLarge?.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
-
-  /// The label and value pairs shown when the card is expanded.
-  List<(String, String)> _facts() {
-    final date = update.affectedDate;
-    final due = update.dueAt;
-    return switch (update.type) {
-      UpdateType.roomChange => [
-        ('New room', update.newRoom ?? '–'),
-        ('Date', date == null ? '–' : formatShortDate(date)),
-        ('Building', update.newRoom?.split('-').first ?? '–'),
-      ],
-      UpdateType.cancellation => [
-        ('Date', date == null ? '–' : formatShortDate(date)),
-        ('Course', course?.title ?? update.courseId),
-      ],
-      UpdateType.deadline => [
-        ('Due', due == null ? '–' : formatShortDate(due)),
-        ('Time', due == null ? '–' : formatClock(due)),
-        ('Course', course?.title ?? update.courseId),
-      ],
-      UpdateType.note => [
-        ('Course', course?.title ?? update.courseId),
-        ('Professor', course?.professorName ?? '–'),
-      ],
-    };
-  }
 }
 
-/// "CS301 · Moved to B-204", with the course code in blue and tappable.
-class _CourseHeadline extends StatelessWidget {
-  const _CourseHeadline({
-    required this.code,
-    required this.headline,
-    required this.onCourseTap,
-  });
+/// Today's classes as small cards in a row that scrolls sideways.
+class _ClassesRow extends StatelessWidget {
+  const _ClassesRow({required this.classes});
 
-  final String code;
-  final String headline;
-  final VoidCallback? onCourseTap;
+  final List<ScheduledClass> classes;
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.titleLarge
-        ?.copyWith(fontSize: 19, fontWeight: FontWeight.w600);
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        GestureDetector(
-          onTap: onCourseTap,
-          child: Text(code, style: style?.copyWith(color: AppColors.primary)),
-        ),
-        Text(' · ', style: style?.copyWith(color: AppColors.textMuted)),
-        Text(headline, style: style),
-      ],
-    );
-  }
-}
-
-/// "Seen by 41 of 46 students" and a bar that fills up as students read it.
-class _SeenBy extends StatelessWidget {
-  const _SeenBy({required this.seen, required this.total, required this.color});
-
-  final int seen;
-  final int total;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    if (classes.isEmpty) {
+      return Text(
+        'No classes today',
+        style: Theme.of(context).textTheme.bodyLarge
+            ?.copyWith(color: AppColors.textMuted),
+      );
+    }
+    // A user has only a few classes a day, so a Row is enough here.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
         children: [
-          Row(
-            children: [
-              const Icon(Icons.done_all, size: 18, color: AppColors.free),
-              const SizedBox(width: 8),
-              Text(
-                'Seen by $seen of $total students',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          LinearProgressIndicator(
-            value: total == 0 ? 0 : seen / total,
-            color: color,
-            minHeight: 4,
-            borderRadius: BorderRadius.circular(2),
-          ),
+          for (final scheduled in classes)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: _ClassCard(scheduled: scheduled),
+            ),
         ],
       ),
     );
   }
 }
 
-/// Small uppercase labels with a value under each: NEW ROOM B-204.
-class _Facts extends StatelessWidget {
-  const _Facts({required this.facts});
+/// "13:00 / PHYS110 / → B-204". A moved class is amber, a cancelled one is
+/// crossed out.
+class _ClassCard extends StatelessWidget {
+  const _ClassCard({required this.scheduled});
 
-  final List<(String, String)> facts;
+  final ScheduledClass scheduled;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Wrap(
-      spacing: 32,
-      runSpacing: 12,
-      children: [
-        for (final (label, value) in facts)
-          Column(
+    final cancelled = scheduled.isCancelled;
+    final moved = scheduled.isMoved;
+
+    final (status, statusColor) = cancelled
+        ? ('Cancelled', AppColors.cancelled)
+        : moved
+        ? ('→ ${scheduled.room}', AppColors.roomChange)
+        : (scheduled.room, AppColors.textMuted);
+
+    return Material(
+      color: moved ? AppColors.roomChangeSoft : AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: moved ? AppColors.roomChange : AppColors.border,
+          width: moved ? 1.5 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Navigator.pushNamed(
+          context,
+          AppRoutes.course,
+          arguments: scheduled.courseId,
+        ),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 120),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label.toUpperCase(), style: textTheme.labelMedium),
-              const SizedBox(height: 4),
-              Text(value, style: textTheme.titleMedium),
+              Text(
+                formatMinuteOfDay(scheduled.startMinute),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: cancelled ? AppColors.textFaint : AppColors.textMuted,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                scheduled.courseId,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: cancelled ? AppColors.textFaint : AppColors.text,
+                  decoration: cancelled ? TextDecoration.lineThrough : null,
+                  decorationColor: AppColors.textFaint,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                status,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: statusColor,
+                  fontWeight: moved ? FontWeight.w600 : null,
+                ),
+              ),
             ],
           ),
-      ],
+        ),
+      ),
     );
   }
 }
