@@ -51,27 +51,3 @@ class CourseDetail {
     return 'Usually ${first.room}, Building ${first.building}';
   }
 }
-
-/// One course's details: `ref.watch(courseDetailProvider('CS301'))`.
-/// It watches updatesProvider, so a new post shows up here at once.
-final courseDetailProvider = FutureProvider.family<CourseDetail, String>((
-  ref,
-  courseId,
-) async {
-  final now = ref.watch(clockProvider)();
-  final coursesFuture = ref.watch(coursesByIdProvider.future);
-  final slotsFuture = ref.watch(timetableProvider.future);
-  final updatesFuture = ref.watch(updatesProvider.future);
-  final courses = await coursesFuture;
-  final slots = await slotsFuture;
-  final updates = await updatesFuture;
-
-  return CourseDetail(
-    courseId: courseId,
-    course: courses[courseId],
-    slots: slots.where((slot) => slot.courseId == courseId).toList()
-      ..sort((a, b) => a.weekday.compareTo(b.weekday)),
-    updates: updates.where((update) => update.courseId == courseId).toList(),
-    deadlines: upcomingDeadlines(updates, [courseId], now),
-  );
-});
