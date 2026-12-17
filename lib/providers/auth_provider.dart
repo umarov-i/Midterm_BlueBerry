@@ -2,25 +2,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/sample_data.dart';
 import '../models/app_user.dart';
+import 'storage_provider.dart';
 
 // Owner: Mardon.
 
 /// The signed-in user, or null before sign-in.
-/// Read it in build with `ref.watch(authProvider)`.
+/// Read it in build with `ref.watch(authProvider)`. The user is saved on the
+/// phone, so the app opens signed in after a restart.
 final authProvider = NotifierProvider<AuthNotifier, AppUser?>(AuthNotifier.new);
 
 class AuthNotifier extends Notifier<AppUser?> {
   @override
-  AppUser? build() => null;
+  AppUser? build() => ref.watch(storageProvider).loadUser();
 
   /// Signs in the sample user with this email and role. Any other
   /// @newuu.uz email also works in the demo: it gets the sample courses of
   /// its role.
-  void signIn({required String email, required UserRole role}) {
-    state = findSampleUser(email, role) ?? _newUser(email, role);
+  Future<void> signIn({required String email, required UserRole role}) async {
+    final user = findSampleUser(email, role) ?? _newUser(email, role);
+    state = user;
+    await ref.read(storageProvider).saveUser(user);
   }
 
-  void signOut() => state = null;
+  /// Forgets the user, here and on the phone.
+  Future<void> signOut() async {
+    state = null;
+    await ref.read(storageProvider).clearUser();
+  }
 
   AppUser _newUser(String email, UserRole role) {
     final sample = role == UserRole.professor
