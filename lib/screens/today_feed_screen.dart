@@ -8,6 +8,7 @@ import '../models/scheduled_class.dart';
 import '../providers/auth_provider.dart';
 import '../providers/clock_provider.dart';
 import '../providers/courses_provider.dart';
+import '../providers/seen_updates_provider.dart';
 import '../providers/timetable_provider.dart';
 import '../providers/today_provider.dart';
 import '../providers/updates_provider.dart';
@@ -86,13 +87,21 @@ class _FeedList extends ConsumerWidget {
     final courses = ref.watch(coursesByIdProvider).value ?? const {};
     final isProfessor = user?.isProfessor ?? false;
     final updates = feed.updates;
+    final seen = ref.watch(seenUpdatesProvider);
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
       // The header, then the updates, or one empty message instead of them.
       itemCount: 1 + (updates.isEmpty ? 1 : updates.length),
       itemBuilder: (context, index) {
-        if (index == 0) return _Header(feed: feed, user: user, now: now);
+        if (index == 0) {
+          return _Header(
+            feed: feed,
+            user: user,
+            now: now,
+            onSignOut: () => _signOut(context, ref),
+          );
+        }
         if (updates.isEmpty) {
           return const EmptyState(
             message: 'No updates this week',
@@ -108,6 +117,10 @@ class _FeedList extends ConsumerWidget {
             course: courses[update.courseId],
             now: now,
             showSeenBy: isProfessor,
+            // Professors wrote their posts, so only students get New marks.
+            isNew: !isProfessor && !seen.contains(update.id),
+            onOpened: () =>
+                ref.read(seenUpdatesProvider.notifier).markSeen(update.id),
             onCourseTap: () => Navigator.pushNamed(
               context,
               AppRoutes.course,
@@ -118,14 +131,28 @@ class _FeedList extends ConsumerWidget {
       },
     );
   }
+
+  /// Forgets the saved user and goes back to Login, with nothing to go
+  /// back to.
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    await ref.read(authProvider.notifier).signOut();
+    if (!context.mounted) return;
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false);
+  }
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.feed, required this.user, required this.now});
+  const _Header({
+    required this.feed,
+    required this.user,
+    required this.now,
+    required this.onSignOut,
+  });
 
   final TodayFeed feed;
   final AppUser? user;
   final DateTime now;
+  final VoidCallback onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +184,12 @@ class _Header extends StatelessWidget {
               ),
             ),
             if (user != null) _Avatar(user: user!),
+            IconButton(
+              tooltip: 'Sign out',
+              color: AppColors.textMuted,
+              icon: const Icon(Icons.logout),
+              onPressed: onSignOut,
+            ),
           ],
         ),
         if (!isProfessor && feed.changeCount > 0) ...[
