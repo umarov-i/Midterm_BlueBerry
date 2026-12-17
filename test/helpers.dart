@@ -14,6 +14,8 @@ import 'package:blueberry/models/timetable_slot.dart';
 import 'package:blueberry/providers/auth_provider.dart';
 import 'package:blueberry/providers/clock_provider.dart';
 import 'package:blueberry/providers/repository_provider.dart';
+import 'package:blueberry/providers/storage_provider.dart';
+import 'package:blueberry/services/storage_service.dart';
 import 'package:blueberry/theme/app_theme.dart';
 
 // Shared setup for tests. Not a test file itself (no _test.dart suffix).
@@ -22,20 +24,29 @@ import 'package:blueberry/theme/app_theme.dart';
 /// sample data always gives the same classes, rooms and deadlines.
 final testNow = DateTime(2026, 12, 14, 10, 40);
 
-/// Makes the app use sample data at [testNow].
-List<Override> testOverrides({CampusRepository? repository}) {
+/// Makes the app use sample data at [testNow], and save to [storage]
+/// (in memory unless a test passes its own).
+List<Override> testOverrides({
+  CampusRepository? repository,
+  StorageService? storage,
+}) {
   return [
     clockProvider.overrideWithValue(() => testNow),
     campusRepositoryProvider.overrideWithValue(
       repository ?? SampleCampusRepository(testNow),
     ),
+    storageProvider.overrideWithValue(storage ?? MemoryStorage()),
   ];
 }
 
 /// A provider container for unit tests, optionally with [user] signed in.
-ProviderContainer makeContainer({AppUser? user, CampusRepository? repository}) {
+ProviderContainer makeContainer({
+  AppUser? user,
+  CampusRepository? repository,
+  StorageService? storage,
+}) {
   final container = ProviderContainer.test(
-    overrides: testOverrides(repository: repository),
+    overrides: testOverrides(repository: repository, storage: storage),
     retry: (_, _) => null,
   );
   if (user != null) {
@@ -46,11 +57,11 @@ ProviderContainer makeContainer({AppUser? user, CampusRepository? repository}) {
   return container;
 }
 
-/// Starts the whole app on the Login screen.
-Future<void> pumpApp(WidgetTester tester) async {
+/// Starts the whole app: on Login, or on Home if [storage] has a saved user.
+Future<void> pumpApp(WidgetTester tester, {StorageService? storage}) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: testOverrides(),
+      overrides: testOverrides(storage: storage),
       retry: (_, _) => null,
       child: const BlueBerryApp(),
     ),
@@ -130,5 +141,28 @@ class FlakyRepository implements CampusRepository {
   @override
   Future<CourseUpdate> postUpdate(CourseUpdate update) {
     return _call(() => _data.postUpdate(update));
+  }
+}
+
+/// Keeps saved data in memory, so tests don't need shared_preferences.
+class MemoryStorage implements StorageService {
+  AppUser? user;
+  final Map<String, Set<String>> seen = {};
+
+  @override
+  AppUser? loadUser() => user;
+
+  @override
+  Future<void> saveUser(AppUser user) async => this.user = user;
+
+  @override
+  Future<void> clearUser() async => user = null;
+
+  @override
+  Set<String> loadSeenUpdates(String userId) => {...?seen[userId]};
+
+  @override
+  Future<void> saveSeenUpdates(String userId, Set<String> updateIds) async {
+    seen[userId] = {...updateIds};
   }
 }
