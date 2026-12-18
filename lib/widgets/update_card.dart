@@ -18,6 +18,7 @@ class UpdateCard extends StatelessWidget {
     required this.course,
     required this.now,
     this.showSeenBy = false,
+    this.showCourseCode = true,
     this.onCourseTap,
   });
 
@@ -32,6 +33,10 @@ class UpdateCard extends StatelessWidget {
   /// Shows "Seen by 41 of 46 students" with a bar, for the professor who
   /// posted the update.
   final bool showSeenBy;
+
+  /// Course detail hides the course code, since the whole screen is one
+  /// course.
+  final bool showCourseCode;
 
   /// Called when the course code is tapped, to open Course detail.
   final VoidCallback? onCourseTap;
@@ -69,7 +74,7 @@ class UpdateCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               _CourseHeadline(
-                code: course?.code ?? update.courseId,
+                code: showCourseCode ? course?.code ?? update.courseId : null,
                 headline: update.headline,
                 onCourseTap: onCourseTap,
               ),
@@ -139,7 +144,8 @@ class UpdateCard extends StatelessWidget {
   }
 }
 
-/// "CS301 · Moved to B-204", with the course code in blue and tappable.
+/// "CS301 · Moved to B-204", with the course code in blue and tappable,
+/// or just "Moved to B-204".
 class _CourseHeadline extends StatelessWidget {
   const _CourseHeadline({
     required this.code,
@@ -147,7 +153,8 @@ class _CourseHeadline extends StatelessWidget {
     required this.onCourseTap,
   });
 
-  final String code;
+  /// Null to show the headline alone.
+  final String? code;
   final String headline;
   final VoidCallback? onCourseTap;
 
@@ -158,11 +165,13 @@ class _CourseHeadline extends StatelessWidget {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        GestureDetector(
-          onTap: onCourseTap,
-          child: Text(code, style: style?.copyWith(color: AppColors.primary)),
-        ),
-        Text(' · ', style: style?.copyWith(color: AppColors.textMuted)),
+        if (code case final code?) ...[
+          GestureDetector(
+            onTap: onCourseTap,
+            child: Text(code, style: style?.copyWith(color: AppColors.primary)),
+          ),
+          Text(' · ', style: style?.copyWith(color: AppColors.textMuted)),
+        ],
         Text(headline, style: style),
       ],
     );
