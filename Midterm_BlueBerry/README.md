@@ -6,7 +6,7 @@ Project documents from the midterm: the proposal the app is built from, and the 
 
 - `Midterm_BlueBerry.pdf`: the proposal. It covers the problem, the user flows, the seven screens, the Flutter plan (routes, Riverpod providers, forms) and the data model.
 - `Midterm_BlueBerry_Slides.pdf`: the midterm presentation slides
-- `BlueBerry – NewUU Campus Updates (Mobile UI).zip`: the Figma export, one PNG per screen and state (e.g. "2. Today — Student", "7. Room — B-204")
+- `figma/`: the Figma design, one PNG per screen and state, e.g. "2. Today — Student.png" and "7. Room — B-204.png" ([figma/README.md](figma/README.md))
 
 ## How it is used
 
