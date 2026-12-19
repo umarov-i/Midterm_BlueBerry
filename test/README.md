@@ -29,7 +29,7 @@ One pair per screen (provider unit tests, then widget tests):
 
 REST API, AI and saved data:
 
-- `backend_test.dart`: the server's routes, called without opening a port
+- `backend_test.dart`: the server's routes, called without opening a port, and the server on a local port with a broken and a slow client
 - `api_client_test.dart`: the API client against `MockClient`: URLs, parsing, the POST body, error statuses and invalid JSON
 - `ai_service_test.dart`: the AI prompt, the request body, reading the reply (text blocks only, refusals, empty answers) and the HTTP call with `MockClient`
 - `ai_summary_test.dart`: which updates get summarized, and the card's summary and error with Retry

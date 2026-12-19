@@ -4,7 +4,7 @@ The BlueBerry REST API: a small Dart server that serves the campus data to every
 
 ## Files
 
-- `server.dart`: `main` starts an `HttpServer` on port 8080 (or `PORT`). `CampusApi` holds the routes and the posted updates; `handle(method, path, body)` returns an `ApiResponse` with a status code and a JSON body.
+- `server.dart`: `main` starts an `HttpServer` on port 8080 (or `PORT`), and `serve` answers each request on its own, so a slow phone doesn't hold up the others. `CampusApi` holds the routes and the posted updates; `handle(method, path, body)` returns an `ApiResponse` with a status code and a JSON body.
 
 ## Endpoints
 
@@ -16,7 +16,7 @@ The BlueBerry REST API: a small Dart server that serves the campus data to every
 | GET | `/updates` | every update, newest first |
 | POST | `/updates` | saves the update in the body and returns it with `201`. A bad body or an unknown course gets `400`. |
 
-Unknown paths get `404`. Every response allows requests from a browser (CORS), so the web build works too.
+Unknown paths get `404`. A body that is not UTF-8 text gets `400`, and any other failed request gets `500`; the server keeps running either way. Every response allows requests from a browser (CORS), so the web build works too.
 
 ## Run it
 
