@@ -19,7 +19,9 @@ class UpdateCard extends StatelessWidget {
     required this.now,
     this.showSeenBy = false,
     this.showCourseCode = true,
+    this.isNew = false,
     this.onCourseTap,
+    this.onOpened,
   });
 
   final CourseUpdate update;
@@ -38,8 +40,14 @@ class UpdateCard extends StatelessWidget {
   /// course.
   final bool showCourseCode;
 
+  /// Shows a NEW mark next to the tag, for updates the user hasn't opened.
+  final bool isNew;
+
   /// Called when the course code is tapped, to open Course detail.
   final VoidCallback? onCourseTap;
+
+  /// Called when the user opens the card, to mark the update as read.
+  final VoidCallback? onOpened;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +64,9 @@ class UpdateCard extends StatelessWidget {
         ),
         child: ExpansionTile(
           showTrailingIcon: false,
+          onExpansionChanged: (opened) {
+            if (opened) onOpened?.call();
+          },
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,6 +74,7 @@ class UpdateCard extends StatelessWidget {
               Row(
                 children: [
                   UpdateTypeTag(update.type),
+                  if (isNew) const _NewMark(),
                   const Spacer(),
                   Text(
                     formatPostedAt(update.postedAt, now),
@@ -141,6 +153,30 @@ class UpdateCard extends StatelessWidget {
         ('Professor', course?.professorName ?? '–'),
       ],
     };
+  }
+}
+
+/// A blue dot and "NEW".
+class _NewMark extends StatelessWidget {
+  const _NewMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 10),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.circle, size: 8, color: AppColors.primary),
+          const SizedBox(width: 6),
+          Text(
+            'NEW',
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: AppColors.primary),
+          ),
+        ],
+      ),
+    );
   }
 }
 

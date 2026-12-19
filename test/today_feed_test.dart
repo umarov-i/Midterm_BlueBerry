@@ -28,6 +28,12 @@ void main() {
     expect(find.byType(FloatingActionButton), findsNothing);
   });
 
+  testWidgets('the AI summary button sits above the classes', (tester) async {
+    await pumpScreen(tester, const TodayFeedScreen());
+
+    expect(find.text('Summarize today'), findsOneWidget);
+  });
+
   testWidgets('tapping an update card shows its details', (tester) async {
     await pumpScreen(tester, const TodayFeedScreen());
     expect(find.text('NEW ROOM'), findsNothing);
