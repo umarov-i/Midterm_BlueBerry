@@ -11,10 +11,13 @@ void main() {
   final courseIds = SampleData.courses.map((course) => course.id).toSet();
   final roomNames = SampleData.rooms.map((room) => room.name).toSet();
 
-  test('every slot and update points to a known course and room', () {
+  test('every slot and update points to a known course', () {
     for (final slot in data.timetable) {
       expect(courseIds, contains(slot.courseId));
-      expect(roomNames, contains(slot.room));
+      // Only our own lectures are outside the study rooms.
+      if (!roomNames.contains(slot.room)) {
+        expect(SampleData.student.courseIds, contains(slot.courseId));
+      }
     }
     for (final update in data.updates) {
       expect(courseIds, contains(update.courseId));
@@ -24,10 +27,10 @@ void main() {
     }
   });
 
-  test('the timetable has classes today, built around now', () {
+  test("the timetable has Monday's classes from EduPage", () {
     final today = data.timetable.where((slot) => slot.isOnDay(now));
-    expect(today.map((slot) => slot.courseId), contains('CS301'));
-    expect(today.length, 10);
+    expect(today.map((slot) => slot.courseId), contains('CS360'));
+    expect(today.length, 100);
   });
 
   test('updates are newest first', () {

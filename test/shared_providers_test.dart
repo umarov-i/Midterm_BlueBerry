@@ -42,7 +42,7 @@ void main() {
 
     final courses = await container.read(coursesByIdProvider.future);
 
-    expect(courses['CS301']?.title, 'Mobile Programming');
+    expect(courses['SE202']?.title, 'Mobile Programming');
     expect(courses['NOPE'], isNull);
   });
 
@@ -50,27 +50,35 @@ void main() {
     final container = makeContainer();
 
     final classes = await container.read(todayScheduleProvider.future);
-    final cs301 = classes.firstWhere((c) => c.courseId == 'CS301');
-    final phys110 = classes.firstWhere((c) => c.courseId == 'PHYS110');
-    final cs210 = classes.firstWhere((c) => c.courseId == 'CS210');
+    final cs360 = classes.firstWhere((c) => c.courseId == 'CS360');
+    final econ = classes.firstWhere((c) => c.courseId == 'ECON1001');
 
-    expect(cs301.isCancelled, isTrue);
-    expect(phys110.isMoved, isTrue);
-    expect(phys110.room, 'B-204');
-    expect(phys110.building, 'B');
-    expect(cs210.change, isNull);
-    expect(cs210.room, 'A-101');
+    expect(cs360.isMoved, isTrue);
+    expect(cs360.room, 'MATH109');
+    expect(cs360.building, 'MATH');
+    expect(econ.change, isNull);
+    expect(econ.room, 'MATH105');
   });
 
   test('scheduleForDay sorts by start time and skips other days', () {
     final data = SampleData(testNow);
     final tomorrow = testNow.add(const Duration(days: 1));
+    final sunday = testNow.add(const Duration(days: 6));
 
     final today = scheduleForDay(testNow, data.timetable, data.updates);
-    final empty = scheduleForDay(tomorrow, data.timetable, data.updates);
+    final tuesday = scheduleForDay(tomorrow, data.timetable, data.updates);
+    final empty = scheduleForDay(sunday, data.timetable, data.updates);
 
-    expect(today.first.courseId, 'ENG105');
-    expect(today.last.courseId, 'MATH201');
+    expect(today.length, 100);
+    for (var i = 1; i < today.length; i++) {
+      expect(
+        today[i].startMinute,
+        greaterThanOrEqualTo(today[i - 1].startMinute),
+      );
+    }
+    // Tomorrow's Mobile Programming class is cancelled.
+    final se202 = tuesday.firstWhere((c) => c.courseId == 'SE202');
+    expect(se202.isCancelled, isTrue);
     expect(empty, isEmpty);
   });
 }

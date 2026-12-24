@@ -2,171 +2,207 @@ import '../models/app_user.dart';
 import '../models/course.dart';
 import '../models/course_update.dart';
 import '../models/room.dart';
+import '../models/scheduled_class.dart';
 import '../models/timetable_slot.dart';
+import 'edupage_timetable.dart';
 
 // Owner: Mardon.
-// Sample campus data that matches the Figma frames. The REST API server in
-// backend/ serves it, and tests use it as fake data.
+// Sample campus data. The courses, rooms, students, professors and the
+// timetable (edupage_timetable.dart) are real; seat and student counts and
+// the updates are made up. The REST API server in backend/ serves it, and
+// tests use it as fake data.
 
-/// Builds the sample timetable and updates around [now], so the demo always
-/// has classes today and upcoming deadlines, whatever day it runs.
+/// The real weekly timetable, with sample updates built around [now], so
+/// the demo always has fresh posts and upcoming deadlines.
 class SampleData {
   SampleData(DateTime now) : _today = DateTime(now.year, now.month, now.day);
 
   final DateTime _today;
 
+  /// Our courses: every student account takes all of them.
+  static const _studentCourseIds = [
+    'SE202',
+    'CS360',
+    'CS331',
+    'CS302',
+    'ECON1001',
+  ];
+
+  /// The student the tests sign in as.
   static const student = AppUser(
     id: 'e.xushvaqtov@newuu.uz',
     name: 'Elshod Xushvaqtov',
     email: 'e.xushvaqtov@newuu.uz',
     role: UserRole.student,
-    courseIds: ['CS301', 'MATH201', 'PHYS110'],
+    courseIds: _studentCourseIds,
   );
 
+  /// The professor the tests sign in as.
   static const professor = AppUser(
-    id: 'a.karimov@newuu.uz',
-    name: 'Akmal Karimov',
-    email: 'a.karimov@newuu.uz',
+    id: 'm.khayotov@newuu.uz',
+    name: 'Muhammadali Khayotov',
+    email: 'm.khayotov@newuu.uz',
     role: UserRole.professor,
-    courseIds: ['CS301', 'CS210'],
+    courseIds: ['SE202'],
   );
 
-  static const users = [student, professor];
+  /// Everyone who can sign in: the team as students, and the professors.
+  static const users = [
+    student,
+    AppUser(
+      id: 'm.hazratov@newuu.uz',
+      name: 'Mardon Hazratov',
+      email: 'm.hazratov@newuu.uz',
+      role: UserRole.student,
+      courseIds: _studentCourseIds,
+    ),
+    AppUser(
+      id: 'i.umarov@newuu.uz',
+      name: 'Istamjon Umarov',
+      email: 'i.umarov@newuu.uz',
+      role: UserRole.student,
+      courseIds: _studentCourseIds,
+    ),
+    AppUser(
+      id: 'm.usmonov@newuu.uz',
+      name: 'Muhammadasadxon Usmonov',
+      email: 'm.usmonov@newuu.uz',
+      role: UserRole.student,
+      courseIds: _studentCourseIds,
+    ),
+    AppUser(
+      id: 's.erkinov@newuu.uz',
+      name: 'Sardor Erkinov',
+      email: 's.erkinov@newuu.uz',
+      role: UserRole.student,
+      courseIds: _studentCourseIds,
+    ),
+    professor,
+    AppUser(
+      id: 'q.toshnazarov@newuu.uz',
+      name: 'Qobiljon Toshnazarov',
+      email: 'q.toshnazarov@newuu.uz',
+      role: UserRole.professor,
+      courseIds: ['CS360'],
+    ),
+  ];
 
+  /// Our courses, then the courses of other groups that use the study rooms.
   static const courses = [
     Course(
-      id: 'CS301',
-      code: 'CS301',
+      id: 'SE202',
+      code: 'SE202',
       title: 'Mobile Programming',
-      professorName: 'Akmal Karimov',
+      professorName: 'Muhammadali Khayotov',
       studentCount: 46,
     ),
     Course(
-      id: 'CS210',
-      code: 'CS210',
-      title: 'Data Structures',
-      professorName: 'Akmal Karimov',
+      id: 'CS360',
+      code: 'CS360',
+      title: 'Fundamentals of Software Engineering',
+      professorName: 'Qobiljon Toshnazarov',
       studentCount: 30,
     ),
     Course(
-      id: 'MATH201',
-      code: 'MATH201',
-      title: 'Linear Algebra',
-      professorName: 'Nodira Aliyeva',
+      id: 'CS331',
+      code: 'CS331',
+      title: 'Introduction to Machine Learning',
+      professorName: 'Arunava Roy',
       studentCount: 58,
     ),
     Course(
-      id: 'PHYS110',
-      code: 'PHYS110',
-      title: 'Physics I',
-      professorName: 'Bekzod Tursunov',
+      id: 'CS302',
+      code: 'CS302',
+      title: 'Operating Systems',
+      professorName: 'Robert Baumgartl',
       studentCount: 64,
     ),
     Course(
-      id: 'ENG105',
-      code: 'ENG105',
-      title: 'Academic English',
-      professorName: 'Dilnoza Usmonova',
-      studentCount: 25,
-    ),
-    Course(
-      id: 'HIST110',
-      code: 'HIST110',
-      title: 'History of Uzbekistan',
-      professorName: 'Jamshid Rasulov',
-      studentCount: 40,
-    ),
-    Course(
-      id: 'ECON101',
-      code: 'ECON101',
-      title: 'Microeconomics',
-      professorName: 'Sevara Nazarova',
+      id: 'ECON1001',
+      code: 'ECON1001',
+      title: 'Introduction to Economics',
+      professorName: 'Eugenia Chernina',
       studentCount: 50,
     ),
-    Course(
-      id: 'STAT202',
-      code: 'STAT202',
-      title: 'Statistics',
-      professorName: 'Otabek Yuldashev',
-      studentCount: 35,
-    ),
-    Course(
-      id: 'CHEM101',
-      code: 'CHEM101',
-      title: 'General Chemistry',
-      professorName: 'Malika Saidova',
-      studentCount: 20,
-    ),
-    Course(
-      id: 'BIO120',
-      code: 'BIO120',
-      title: 'Cell Biology',
-      professorName: 'Rustam Hakimov',
-      studentCount: 28,
-    ),
+    ...edupageCourses,
   ];
 
+  /// The study rooms of the UCA and MATH buildings, shown in Free rooms. The
+  /// seat counts are guesses.
   static const rooms = [
-    Room(name: 'A-101', building: 'A', seats: 60),
-    Room(name: 'A-212', building: 'A', seats: 24),
-    Room(name: 'B-110', building: 'B', seats: 35),
-    Room(name: 'B-204', building: 'B', seats: 40),
-    Room(name: 'C-118', building: 'C', seats: 20),
-    Room(name: 'C-305', building: 'C', seats: 30),
+    Room(name: 'UCA204', building: 'UCA', seats: 40),
+    Room(name: 'UCA205', building: 'UCA', seats: 40),
+    Room(name: 'UCA209', building: 'UCA', seats: 40),
+    Room(name: 'UCA214', building: 'UCA', seats: 40),
+    Room(name: 'UCA215', building: 'UCA', seats: 40),
+    Room(name: 'UCA219', building: 'UCA', seats: 40),
+    Room(name: 'MATH104', building: 'MATH', seats: 30),
+    Room(name: 'MATH105', building: 'MATH', seats: 30),
+    Room(name: 'MATH106', building: 'MATH', seats: 30),
+    Room(name: 'MATH107', building: 'MATH', seats: 30),
+    Room(name: 'MATH108', building: 'MATH', seats: 30),
+    Room(name: 'MATH109', building: 'MATH', seats: 30),
+    Room(name: 'MATH110', building: 'MATH', seats: 30),
+    Room(name: 'MATH204', building: 'MATH', seats: 30),
+    Room(name: 'MATH205', building: 'MATH', seats: 30),
+    Room(name: 'MATH206', building: 'MATH', seats: 30),
+    Room(name: 'MATH207', building: 'MATH', seats: 30),
+    Room(name: 'MATH208', building: 'MATH', seats: 30),
+    Room(name: 'MATH209', building: 'MATH', seats: 30),
+    Room(name: 'MATH210', building: 'MATH', seats: 30),
+    Room(name: 'MATH304', building: 'MATH', seats: 30),
+    Room(name: 'MATH305', building: 'MATH', seats: 30),
+    Room(name: 'MATH306', building: 'MATH', seats: 30),
+    Room(name: 'MATH307', building: 'MATH', seats: 30),
+    Room(name: 'MATH308', building: 'MATH', seats: 30),
+    Room(name: 'MATH309', building: 'MATH', seats: 30),
+    Room(name: 'MATH310', building: 'MATH', seats: 30),
   ];
 
-  /// Today's weekday, and the weekday two days later. The main courses meet
-  /// on both, the other courses only today.
-  int get _dayA => _today.weekday;
-  int get _dayB => (_today.weekday + 1) % 7 + 1;
+  /// Every weekly class from EduPage, Monday first.
+  static final _timetable = List<TimetableSlot>.unmodifiable([
+    for (final (courseId, room, weekday, start, end) in edupageClasses)
+      TimetableSlot(
+        courseId: courseId,
+        room: room,
+        building: buildingOf(room),
+        weekday: weekday,
+        startMinute: _minuteOf(start),
+        endMinute: _minuteOf(end),
+      ),
+  ]);
 
-  List<TimetableSlot> get timetable {
-    return [
-      _slot('ENG105', 'B-204', _dayA, 9, 0, 10, 20),
-      _slot('CS301', 'A-101', _dayA, 10, 0, 11, 20),
-      _slot('ECON101', 'B-110', _dayA, 11, 0, 12, 20),
-      _slot('CHEM101', 'C-118', _dayA, 11, 15, 12, 35),
-      _slot('STAT202', 'A-212', _dayA, 12, 0, 13, 20),
-      _slot('BIO120', 'C-305', _dayA, 12, 30, 13, 50),
-      _slot('PHYS110', 'A-101', _dayA, 13, 0, 14, 20),
-      _slot('CS210', 'A-101', _dayA, 14, 30, 15, 50),
-      _slot('HIST110', 'B-204', _dayA, 14, 30, 15, 50),
-      _slot('MATH201', 'C-305', _dayA, 15, 0, 16, 20),
-      _slot('ENG105', 'B-204', _dayB, 9, 0, 10, 20),
-      _slot('CS301', 'A-101', _dayB, 10, 0, 11, 20),
-      _slot('PHYS110', 'A-101', _dayB, 13, 0, 14, 20),
-      _slot('CS210', 'A-101', _dayB, 14, 30, 15, 50),
-      _slot('MATH201', 'C-305', _dayB, 15, 0, 16, 20),
-    ];
-  }
+  List<TimetableSlot> get timetable => _timetable;
 
   /// Newest first.
   List<CourseUpdate> get updates {
+    final (cancelledDay, _) = _nextClass('SE202');
+    final (movedDay, moved) = _nextClass('CS360');
     return [
       CourseUpdate(
         id: 'u2',
-        courseId: 'PHYS110',
+        courseId: 'CS360',
         type: UpdateType.roomChange,
-        message: 'Projector in A-101 is broken. Same time.',
+        message: 'The projector in ${moved.room} is broken. Same time.',
         postedAt: _at(0, 7, 40),
-        affectedDate: _at(0, 0, 0),
-        newRoom: 'B-204',
-        seenCount: 51,
+        affectedDate: movedDay,
+        newRoom: _freeRoomDuring(moved),
+        seenCount: 24,
       ),
       CourseUpdate(
         id: 'u1',
-        courseId: 'CS301',
+        courseId: 'SE202',
         type: UpdateType.cancellation,
-        message: "Today's 10:00 lecture is postponed to Monday.",
+        message: 'No class this time. We will make it up next week.',
         postedAt: _at(0, 6, 17),
-        affectedDate: _at(0, 0, 0),
+        affectedDate: cancelledDay,
         seenCount: 41,
       ),
       CourseUpdate(
         id: 'u3',
-        courseId: 'MATH201',
+        courseId: 'CS331',
         type: UpdateType.deadline,
-        message: 'Problems 1 to 12 from chapter 4. Submit on Hero Study.',
+        message: 'Linear regression on the housing data. Submit on Hero Study.',
         postedAt: _at(-1, 18, 5),
         dueAt: _at(1, 23, 59),
         deadlineTitle: 'Problem set 4',
@@ -174,9 +210,9 @@ class SampleData {
       ),
       CourseUpdate(
         id: 'u11',
-        courseId: 'CS210',
+        courseId: 'CS360',
         type: UpdateType.deadline,
-        message: 'Implement a hash map with chaining.',
+        message: 'Write the requirements document for your team project.',
         postedAt: _at(-1, 10, 0),
         dueAt: _at(5, 23, 59),
         deadlineTitle: 'Assignment 2',
@@ -184,7 +220,7 @@ class SampleData {
       ),
       CourseUpdate(
         id: 'u5',
-        courseId: 'CS210',
+        courseId: 'CS360',
         type: UpdateType.note,
         message: 'Bring laptops. The next session is hands-on.',
         postedAt: _at(-2, 16, 30),
@@ -192,9 +228,9 @@ class SampleData {
       ),
       CourseUpdate(
         id: 'u8',
-        courseId: 'MATH201',
+        courseId: 'CS331',
         type: UpdateType.deadline,
-        message: 'Covers eigenvalues and eigenvectors.',
+        message: 'Covers decision trees and k-nearest neighbors.',
         postedAt: _at(-2, 12, 0),
         dueAt: _at(8, 15, 0),
         deadlineTitle: 'Quiz 3',
@@ -202,7 +238,7 @@ class SampleData {
       ),
       CourseUpdate(
         id: 'u7',
-        courseId: 'CS301',
+        courseId: 'SE202',
         type: UpdateType.deadline,
         message: 'Each team runs the app and explains its code.',
         postedAt: _at(-3, 9, 5),
@@ -212,7 +248,7 @@ class SampleData {
       ),
       CourseUpdate(
         id: 'u4',
-        courseId: 'CS301',
+        courseId: 'SE202',
         type: UpdateType.deadline,
         message: 'Upload the APK and a short report.',
         postedAt: _at(-3, 9, 0),
@@ -222,9 +258,9 @@ class SampleData {
       ),
       CourseUpdate(
         id: 'u6',
-        courseId: 'PHYS110',
+        courseId: 'CS302',
         type: UpdateType.deadline,
-        message: 'Use the lab template. One report per pair.',
+        message: 'Process scheduling lab. Use the lab template, one per pair.',
         postedAt: _at(-4, 11, 0),
         dueAt: _at(3, 23, 59),
         deadlineTitle: 'Lab report 2',
@@ -232,17 +268,17 @@ class SampleData {
       ),
       CourseUpdate(
         id: 'u9',
-        courseId: 'CS301',
+        courseId: 'SE202',
         type: UpdateType.roomChange,
-        message: 'That day only. Back to A-101 the week after.',
+        message: 'That day only. Back to the usual room the week after.',
         postedAt: _at(-8, 8, 30),
         affectedDate: _at(-7, 0, 0),
-        newRoom: 'B-110',
+        newRoom: 'UCA205',
         seenCount: 44,
       ),
       CourseUpdate(
         id: 'u10',
-        courseId: 'CS301',
+        courseId: 'SE202',
         type: UpdateType.note,
         message: 'Midterm proposal format. Use the template from the first lecture, 6 pages at most.',
         postedAt: _at(-14, 14, 0),
@@ -256,22 +292,36 @@ class SampleData {
     return DateTime(_today.year, _today.month, _today.day + days, hour, minute);
   }
 
-  static TimetableSlot _slot(
-    String courseId,
-    String room,
-    int weekday,
-    int startHour,
-    int startMinute,
-    int endHour,
-    int endMinute,
-  ) {
-    return TimetableSlot(
-      courseId: courseId,
-      room: room,
-      building: room.substring(0, 1),
-      weekday: weekday,
-      startMinute: startHour * 60 + startMinute,
-      endMinute: endHour * 60 + endMinute,
-    );
+  /// The day of [courseId]'s next class, today or later, and its first class
+  /// that day.
+  (DateTime, TimetableSlot) _nextClass(String courseId) {
+    for (var days = 0; days < 7; days++) {
+      final day = _at(days, 0, 0);
+      for (final slot in _timetable) {
+        if (slot.courseId == courseId && slot.isOnDay(day)) return (day, slot);
+      }
+    }
+    throw StateError('$courseId has no classes');
+  }
+
+  /// The first study room with no class while [slot] runs.
+  static String _freeRoomDuring(TimetableSlot slot) {
+    for (final room in rooms) {
+      final busy = _timetable.any(
+        (other) =>
+            other.room == room.name &&
+            other.weekday == slot.weekday &&
+            other.startMinute < slot.endMinute &&
+            other.endMinute > slot.startMinute,
+      );
+      if (!busy) return room.name;
+    }
+    return slot.room;
+  }
+
+  /// '13:30' -> 810.
+  static int _minuteOf(String time) {
+    final [hour, minute] = time.split(':').map(int.parse).toList();
+    return hour * 60 + minute;
   }
 }

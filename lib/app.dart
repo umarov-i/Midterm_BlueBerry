@@ -26,7 +26,7 @@ abstract final class AppRoutes {
   /// then `if (result is CourseUpdate) ...`.
   static const post = '/post';
 
-  /// Argument: `String room`, e.g. `'B-204'`.
+  /// Argument: `String room`, e.g. `'UCA204'`.
   static const room = '/room';
 }
 
