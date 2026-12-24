@@ -1,0 +1,10 @@
+# Flutter rewrites these generated files with LF line endings on every
+# `flutter pub get`, `run` or `build`. Check them out with LF as well, or Git
+# on Windows (core.autocrlf=true) shows them as modified each time.
+macos/Flutter/GeneratedPluginRegistrant.swift text eol=lf
+windows/flutter/generated_plugin_registrant.cc text eol=lf
+windows/flutter/generated_plugin_registrant.h text eol=lf
+windows/flutter/generated_plugins.cmake text eol=lf
+linux/flutter/generated_plugin_registrant.cc text eol=lf
+linux/flutter/generated_plugin_registrant.h text eol=lf
+linux/flutter/generated_plugins.cmake text eol=lf
