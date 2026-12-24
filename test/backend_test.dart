@@ -17,8 +17,8 @@ void main() {
   setUp(() => api = CampusApi(SampleData(testNow)));
 
   test('GET routes return the sample data as JSON lists', () {
-    expect(api.handle('GET', '/courses', '').body, hasLength(10));
-    expect(api.handle('GET', '/rooms', '').body, hasLength(6));
+    expect(api.handle('GET', '/courses', '').body, hasLength(140));
+    expect(api.handle('GET', '/rooms', '').body, hasLength(27));
     expect(api.handle('GET', '/timetable', '').status, 200);
     expect(api.handle('GET', '/updates', '').body, hasLength(11));
   });
@@ -26,7 +26,7 @@ void main() {
   test('POST /updates stores the update at the top', () {
     final update = CourseUpdate(
       id: 'new',
-      courseId: 'CS301',
+      courseId: 'SE202',
       type: UpdateType.note,
       message: 'Bring laptops.',
       postedAt: testNow,

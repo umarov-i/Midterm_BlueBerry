@@ -102,6 +102,6 @@ void main() {
 
     final rooms = await repository.fetchRooms();
 
-    expect(rooms.map((r) => r.name), contains('B-204'));
+    expect(rooms.map((r) => r.name), contains('UCA204'));
   });
 }

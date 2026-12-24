@@ -31,11 +31,11 @@ void main() {
 
       container
           .read(authProvider.notifier)
-          .signIn(email: 'a.karimov@newuu.uz', role: UserRole.professor);
+          .signIn(email: 'm.khayotov@newuu.uz', role: UserRole.professor);
 
       final user = container.read(authProvider);
-      expect(user?.name, 'Akmal Karimov');
-      expect(user?.courseIds, ['CS301', 'CS210']);
+      expect(user?.name, 'Muhammadali Khayotov');
+      expect(user?.courseIds, ['SE202']);
     });
 
     test('any other email gets a name and the courses of its role', () {
@@ -47,7 +47,7 @@ void main() {
 
       final user = container.read(authProvider);
       expect(user?.name, 'D Karimova');
-      expect(user?.courseIds, ['CS301', 'MATH201', 'PHYS110']);
+      expect(user?.courseIds, ['SE202', 'CS360', 'CS331', 'CS302', 'ECON1001']);
     });
 
     test('signOut clears the user', () {
