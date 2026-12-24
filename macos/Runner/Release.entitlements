@@ -4,5 +4,8 @@
 <dict>
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
+	<!-- The REST API and the AI summary send requests out of the sandbox. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
 </dict>
 </plist>
