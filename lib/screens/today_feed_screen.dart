@@ -17,6 +17,7 @@ import '../utils/formatters.dart';
 import '../widgets/ai_summary_card.dart';
 import '../widgets/async_value_view.dart';
 import '../widgets/section_label.dart';
+import '../widgets/theme_mode_button.dart';
 import '../widgets/update_card.dart';
 
 // Screen 2 · Today feed. Owner: Istamjon.
@@ -184,6 +185,7 @@ class _Header extends StatelessWidget {
               ),
             ),
             if (user != null) _Avatar(user: user!),
+            const ThemeModeButton(),
             IconButton(
               tooltip: 'Sign out',
               color: AppColors.textMuted,

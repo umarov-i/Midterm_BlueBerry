@@ -6,6 +6,7 @@ import '../models/app_user.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/validators.dart';
+import '../widgets/theme_mode_button.dart';
 
 // Screen 1 · Login. Owner: Mardon.
 // Figma: "1. Login — Student", "1b. Login — Professor".
@@ -44,6 +45,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        actions: const [ThemeModeButton(), SizedBox(width: 8)],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
