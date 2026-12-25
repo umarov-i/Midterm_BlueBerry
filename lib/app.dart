@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'providers/auth_provider.dart';
+import 'providers/theme_mode_provider.dart';
 import 'screens/course_detail_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
@@ -35,14 +37,27 @@ class BlueBerryApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Read once, not watched: a user saved on the phone opens Home. After
-    // that, Login and Sign out navigate on their own.
+    // Read, not watched: a user saved on the phone opens Home. After that,
+    // Login and Sign out navigate on their own. (initialRoute only counts on
+    // the first build, so a rebuild for a new theme doesn't navigate.)
     final signedIn = ref.read(authProvider) != null;
 
     return MaterialApp(
       title: 'BlueBerry',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      // MaterialApp uses theme or darkTheme as themeMode says. For
+      // ThemeMode.system, it follows the phone and switches when it does.
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ref.watch(themeModeProvider),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        // Dark status bar icons on the light theme, light ones on the dark
+        // theme. Screens with an AppBar set their own.
+        value: Theme.of(context).brightness == Brightness.light
+            ? SystemUiOverlayStyle.dark
+            : SystemUiOverlayStyle.light,
+        child: child!,
+      ),
       initialRoute: signedIn ? AppRoutes.home : AppRoutes.login,
       onGenerateRoute: onGenerateRoute,
     );
