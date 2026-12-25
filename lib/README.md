@@ -5,7 +5,7 @@ All Dart code of the BlueBerry app. Code is split by responsibility: data classe
 ## Files
 
 - `main.dart`: entry point. Opens `shared_preferences`, then runs the app inside Riverpod's `ProviderScope` with the phone storage plugged in.
-- `app.dart`: `BlueBerryApp` (the `MaterialApp`) and `AppRoutes`, the named routes every screen navigates with. Routes that take an argument (`/course`, `/room`) pass it to the screen's constructor. A user saved on the phone starts on Home instead of Login.
+- `app.dart`: `BlueBerryApp` (the `MaterialApp`) and `AppRoutes`, the named routes every screen navigates with. Routes that take an argument (`/course`, `/room`) pass it to the screen's constructor. A user saved on the phone starts on Home instead of Login. The app uses the light or the dark theme as `themeModeProvider` says, and sets the status bar icons to match.
 
 ## Folders
 

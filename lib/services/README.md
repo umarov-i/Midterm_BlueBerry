@@ -12,7 +12,7 @@ Code that talks to the outside world: the REST API, the cloud AI model and the p
 
 - REST API: `campusRepositoryProvider` creates an `ApiClient` when `API_URL` is set and wraps it in `ApiCampusRepository` (`lib/data/`).
 - AI: the "Summarize today" button calls `aiSummaryProvider`, which picks today's updates and calls `AiService.summarize`. The request asks for low effort, since a short summary needs little thinking, and turns on server-side fallbacks (`fallbacks: "default"`), so a declined request is retried on another model in the same call.
-- Storage: `main()` opens `shared_preferences` and gives `PrefsStorageService` to `storageProvider`. `authProvider` and `seenUpdatesProvider` read and write through it.
+- Storage: `main()` opens `shared_preferences` and gives `PrefsStorageService` to `storageProvider`. `authProvider`, `seenUpdatesProvider` and `themeModeProvider` read and write through it.
 
 ## Dependencies
 

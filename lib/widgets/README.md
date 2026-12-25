@@ -10,6 +10,7 @@ Widgets that more than one screen uses, so every screen looks and behaves the sa
 - `update_card.dart`: `UpdateCard`, an update as an expandable card: tag, time posted, course and headline, and the details when opened. Options show who read it (for professors), hide the course code (on Course detail) and add a New mark.
 - `deadline_card.dart`: `DeadlineCard`, a deadline with its date, title, course and a "1 day left" pill that turns red or amber as the deadline gets close. Used by Deadlines and Course detail.
 - `ai_summary_card.dart`: `AiSummaryCard`, the "Summarize today" button, then the AI summary, a spinner, "Nothing changed today", or an error with Retry.
+- `theme_mode_button.dart`: `ThemeModeButton`, the button on Login and the Today feed that opens a Light / Dark / System default menu. Its icon shows the current pick.
 
 ## Flow
 

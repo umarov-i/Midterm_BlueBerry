@@ -1,6 +1,6 @@
 # test/
 
-Automated tests, run with `flutter test` (118 tests). Unit tests check logic without the UI. Widget tests pump a screen or the whole app and act like a user. Every test runs at a fixed time, Monday 14 December 2026 at 10:40, on the sample data, so results never depend on the day.
+Automated tests, run with `flutter test` (135 tests). Unit tests check logic without the UI. Widget tests pump a screen or the whole app and act like a user. Every test runs at a fixed time, Monday 14 December 2026 at 10:40, on the sample data, so results never depend on the day.
 
 ## Files
 
@@ -15,6 +15,8 @@ Models, data and shared logic:
 - `formatters_test.dart`: times, durations, dates, "posted" labels and `daysBetween`
 - `shared_providers_test.dart`: `updatesProvider`, `add()`, `coursesByIdProvider` and today's schedule with changes applied
 - `shared_widgets_test.dart`: the type tag colors and the loading, error with Retry, empty and data states of `AsyncValueView`
+- `theme_test.dart`: the light and dark themes: their colors, readable text in both (contrast of at least 4.5 to 1), widgets taking colors from the current theme, and every tab in the light theme
+- `theme_mode_test.dart`: the theme button: the app follows the phone until a theme is picked, picking one on Login or Today switches the app and the status bar, and the pick stays after a restart
 - `auth_test.dart`: the Login validators, signing in as a sample user or a new user, and signing out
 - `widget_test.dart`: the whole app: an invalid Login form, a student's tabs, the professor's + button, and route arguments
 
@@ -33,7 +35,7 @@ REST API, AI and saved data:
 - `api_client_test.dart`: the API client against `MockClient`: URLs, parsing, the POST body, error statuses and invalid JSON
 - `ai_service_test.dart`: the AI prompt, the request body, reading the reply (text blocks only, refusals, empty answers) and the HTTP call with `MockClient`
 - `ai_summary_test.dart`: which updates get summarized, and the card's summary and error with Retry
-- `storage_service_test.dart`: saving the user and read updates with `SharedPreferences.setMockInitialValues`
+- `storage_service_test.dart`: saving the user, read updates and the theme with `SharedPreferences.setMockInitialValues`
 - `session_test.dart`: the user survives a restart, a saved user skips Login, and sign-in saves the user
 - `seen_updates_test.dart`: read updates survive a restart, Sign out returns to Login, and opening an update removes its New mark
 
