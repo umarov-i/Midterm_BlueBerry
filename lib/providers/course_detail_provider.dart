@@ -39,15 +39,32 @@ class CourseDetail {
   /// 'Mon, Wed · 10:00–11:20', or null if the course has no classes.
   String? get scheduleText {
     if (slots.isEmpty) return null;
-    final days = slots.map((slot) => shortWeekday(slot.weekday)).join(', ');
     final first = slots.first;
+    final sameTime = slots.every(
+      (slot) =>
+          slot.startMinute == first.startMinute &&
+          slot.endMinute == first.endMinute,
+    );
+    if (!sameTime) {
+      // 'Mon 08:30–10:30, Thu 10:30–12:30'.
+      return slots
+          .map(
+            (slot) =>
+                '${shortWeekday(slot.weekday)} '
+                '${formatTimeRange(slot.startMinute, slot.endMinute)}',
+          )
+          .join(', ');
+    }
+    final days = slots.map((slot) => shortWeekday(slot.weekday)).join(', ');
     return '$days · ${formatTimeRange(first.startMinute, first.endMinute)}';
   }
 
-  /// 'Usually A-101, Building A'.
+  /// 'Usually UCA214, Building UCA', or 'Usually Conference Hall' for a room
+  /// outside the study buildings.
   String? get roomText {
     if (slots.isEmpty) return null;
     final first = slots.first;
+    if (first.building.isEmpty) return 'Usually ${first.room}';
     return 'Usually ${first.room}, Building ${first.building}';
   }
 }
