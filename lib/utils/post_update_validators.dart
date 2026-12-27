@@ -4,8 +4,9 @@
 /// The most characters a message can have.
 const maxMessageLength = 200;
 
-/// A room name: one building letter, a dash and three digits, e.g. 'B-204'.
-final _roomPattern = RegExp(r'^[A-Z]-\d{3}$');
+/// A room name: the building in capital letters, then three digits,
+/// e.g. 'UCA205'.
+final _roomPattern = RegExp(r'^[A-Z]+\d{3}$');
 
 String? validateCourse(String? courseId) {
   if (courseId == null || courseId.isEmpty) return 'Pick a course';
@@ -15,7 +16,7 @@ String? validateCourse(String? courseId) {
 String? validateRoom(String? value) {
   final room = value?.trim().toUpperCase() ?? '';
   if (room.isEmpty) return 'Enter the new room';
-  if (!_roomPattern.hasMatch(room)) return 'Use the format B-204';
+  if (!_roomPattern.hasMatch(room)) return 'Use the format UCA205';
   return null;
 }
 

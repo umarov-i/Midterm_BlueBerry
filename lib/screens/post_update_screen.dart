@@ -175,7 +175,7 @@ class _PostUpdateScreenState extends ConsumerState<PostUpdateScreen> {
                 key: const Key('roomField'),
                 controller: _roomController,
                 textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(hintText: 'B-204'),
+                decoration: const InputDecoration(hintText: 'UCA205'),
                 validator: validateRoom,
               ),
             ],

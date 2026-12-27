@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:blueberry/data/sample_data.dart';
 import 'package:blueberry/models/course.dart';
 import 'package:blueberry/services/ai_service.dart';
+import 'package:blueberry/utils/formatters.dart';
 
 import 'helpers.dart';
 
@@ -35,14 +36,21 @@ void main() {
     test('has the date and one line per update', () {
       final prompt = buildSummaryPrompt(updates, courses, testNow);
 
+      // The new room and the day come from the real timetable.
+      final moved = updates.first;
+      final room = moved.newRoom;
+      final day = formatShortDate(moved.affectedDate!);
+
+      expect(room, matches(r'^[A-Z]+\d{3}$'));
       expect(prompt, startsWith('Today is Monday, Dec 14, 10:40.'));
       expect(
         prompt,
         contains(
-          '- PHYS110 (Physics I) room change: Moved to B-204 on Mon, Dec 14.',
+          '- CS360 (Fundamentals of Software Engineering) room change: '
+          'Moved to $room on $day.',
         ),
       );
-      expect(prompt, contains('CS301 (Mobile Programming) cancelled'));
+      expect(prompt, contains('SE202 (Mobile Programming) cancelled'));
       expect(prompt, contains('Problem set 4, Due Tue, Dec 15 at 23:59.'));
       expect('\n'.allMatches(prompt).length, 3);
     });
@@ -54,7 +62,7 @@ void main() {
         testNow,
       );
 
-      expect(prompt, contains('- PHYS110 room change'));
+      expect(prompt, contains('- CS360 room change'));
     });
   });
 
@@ -73,8 +81,8 @@ void main() {
   group('readSummary', () {
     test('keeps only the text blocks', () {
       expect(
-        readSummary(messageWith('CS301 is cancelled.')),
-        'CS301 is cancelled.',
+        readSummary(messageWith('SE202 is cancelled.')),
+        'SE202 is cancelled.',
       );
     });
 
@@ -109,7 +117,7 @@ void main() {
       expect(sent.headers['anthropic-version'], '2026-10-21');
       expect(sent.headers['anthropic-beta'], 'server-side-fallback-2026-07-01');
       final body = jsonDecode(sent.body) as Map<String, dynamic>;
-      expect(body['messages'][0]['content'], contains('PHYS110'));
+      expect(body['messages'][0]['content'], contains('CS360'));
     });
 
     test('a wrong key gives a clear message', () async {
