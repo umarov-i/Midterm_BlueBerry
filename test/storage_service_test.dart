@@ -21,9 +21,9 @@ void main() {
 
       await storage.saveUser(SampleData.professor);
       final loaded = storage.loadUser();
-      expect(loaded?.email, 'a.karimov@newuu.uz');
+      expect(loaded?.email, 'm.khayotov@newuu.uz');
       expect(loaded?.role, UserRole.professor);
-      expect(loaded?.courseIds, ['CS301', 'CS210']);
+      expect(loaded?.courseIds, ['SE202']);
 
       await storage.clearUser();
       expect(storage.loadUser(), isNull);

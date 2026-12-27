@@ -18,7 +18,7 @@ void main() {
       expect(deadlines.map((d) => d.headline), [
         'Lab 3 submission',
         'Problem set 4',
-        'Lab report 2',
+        'Lab report 2',        'Assignment 2',
         'Midterm project demo',
         'Quiz 3',
       ]);
@@ -28,7 +28,7 @@ void main() {
   test('deadlinesProvider filters by course', () async {
     final container = makeContainer(user: SampleData.student);
 
-    final deadlines = await container.read(deadlinesProvider('MATH201').future);
+    final deadlines = await container.read(deadlinesProvider('CS331').future);
 
     expect(deadlines.map((d) => d.headline), ['Problem set 4', 'Quiz 3']);
   });
@@ -37,7 +37,7 @@ void main() {
     final updates = SampleData(testNow).updates;
     final later = testNow.add(const Duration(days: 2));
 
-    final deadlines = upcomingDeadlines(updates, ['CS301', 'MATH201'], later);
+    final deadlines = upcomingDeadlines(updates, ['SE202', 'CS331'], later);
 
     expect(deadlines.map((d) => d.headline), [
       'Midterm project demo',
@@ -47,7 +47,7 @@ void main() {
 
   test('groupByWeek splits deadlines into this week, next week and later', () {
     final updates = SampleData(testNow).updates;
-    final deadlines = upcomingDeadlines(updates, ['CS301', 'PHYS110'], testNow);
+    final deadlines = upcomingDeadlines(updates, ['SE202', 'CS302'], testNow);
 
     final groups = groupByWeek(deadlines, testNow);
 
