@@ -39,7 +39,7 @@ void main() {
     ) async {
       await openForm(tester);
 
-      expect(find.text('CS301 · Mobile Programming'), findsOneWidget);
+      expect(find.text('SE202 · Mobile Programming'), findsOneWidget);
       expect(find.text('Post to 46 students'), findsOneWidget);
       expect(find.text('Room change'), findsOneWidget);
     });
@@ -64,7 +64,7 @@ void main() {
     ) async {
       final result = await openForm(tester);
 
-      await tester.enterText(find.byKey(const Key('roomField')), 'b-204');
+      await tester.enterText(find.byKey(const Key('roomField')), 'uca205');
       await tester.enterText(
         find.byKey(const Key('messageField')),
         'Same time.',
@@ -74,9 +74,9 @@ void main() {
       await tester.pumpAndSettle();
 
       final update = result() as CourseUpdate;
-      expect(update.courseId, 'CS301');
+      expect(update.courseId, 'SE202');
       expect(update.type, UpdateType.roomChange);
-      expect(update.newRoom, 'B-204');
+      expect(update.newRoom, 'UCA205');
       expect(update.affectsDay(testNow), isTrue);
       expect(find.text('New update'), findsNothing);
     });
