@@ -18,7 +18,8 @@ void main() {
       expect(deadlines.map((d) => d.headline), [
         'Lab 3 submission',
         'Problem set 4',
-        'Lab report 2',        'Assignment 2',
+        'Lab report 2',
+        'Assignment 2',
         'Midterm project demo',
         'Quiz 3',
       ]);
