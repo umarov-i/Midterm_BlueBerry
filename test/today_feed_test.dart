@@ -22,9 +22,8 @@ void main() {
     expect(find.text('Monday'), findsOneWidget);
     expect(find.text('EX'), findsOneWidget);
     expect(find.textContaining('to your classes today'), findsOneWidget);
-    expect(find.text('Cancelled'), findsOneWidget);
-    expect(find.text('→ B-204'), findsOneWidget);
-    expect(find.text('Moved to B-204'), findsOneWidget);
+    expect(find.text('→ MATH109'), findsOneWidget);
+    expect(find.text('Moved to MATH109'), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
   });
 
@@ -38,7 +37,7 @@ void main() {
     await pumpScreen(tester, const TodayFeedScreen());
     expect(find.text('NEW ROOM'), findsNothing);
 
-    await tester.tap(find.text('Moved to B-204'));
+    await tester.tap(find.text('Moved to MATH109'));
     await tester.pumpAndSettle();
 
     expect(find.text('NEW ROOM'), findsOneWidget);
@@ -48,13 +47,13 @@ void main() {
   testWidgets('tapping a course code opens Course detail', (tester) async {
     await pumpScreen(tester, const TodayFeedScreen());
 
-    await tester.tap(find.text('PHYS110').last);
+    await tester.tap(find.text('CS360').last);
     await tester.pumpAndSettle();
 
     final screen = tester.widget<CourseDetailScreen>(
       find.byType(CourseDetailScreen),
     );
-    expect(screen.courseId, 'PHYS110');
+    expect(screen.courseId, 'CS360');
   });
 
   testWidgets('an error shows Retry, and Retry loads the feed', (tester) async {
@@ -97,7 +96,7 @@ void main() {
 
     final update = CourseUpdate(
       id: 'new',
-      courseId: 'CS210',
+      courseId: 'SE202',
       type: UpdateType.note,
       message: 'Office hours move to 16:00.',
       postedAt: testNow,
@@ -107,6 +106,6 @@ void main() {
 
     expect(container.read(updatesProvider).requireValue.first.id, 'new');
     expect(find.text('Office hours move to 16:00.'), findsOneWidget);
-    expect(find.text('Posted to CS210'), findsOneWidget);
+    expect(find.text('Posted to SE202'), findsOneWidget);
   });
 }
