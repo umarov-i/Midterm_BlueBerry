@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
 import '../models/course_update.dart';
+import '../models/scheduled_class.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import 'update_type_tag.dart';
@@ -133,11 +134,12 @@ class UpdateCard extends StatelessWidget {
   List<(String, String)> _facts() {
     final date = update.affectedDate;
     final due = update.dueAt;
+    final room = update.newRoom;
     return switch (update.type) {
       UpdateType.roomChange => [
         ('New room', update.newRoom ?? '–'),
         ('Date', date == null ? '–' : formatShortDate(date)),
-        ('Building', update.newRoom?.split('-').first ?? '–'),
+        ('Building', room == null ? '–' : buildingOf(room)),
       ],
       UpdateType.cancellation => [
         ('Date', date == null ? '–' : formatShortDate(date)),

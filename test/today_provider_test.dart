@@ -9,17 +9,17 @@ import 'helpers.dart';
 
 void main() {
   group('todayFeedProvider', () {
-    test("has the student's classes today with 2 changes", () async {
+    test("has the student's classes today with 1 change", () async {
       final container = makeContainer(user: SampleData.student);
 
       final feed = await container.read(todayFeedProvider.future);
 
       expect(feed.classes.map((c) => c.courseId), [
-        'CS301',
-        'PHYS110',
-        'MATH201',
+        'CS360',
+        'ECON1001',
+        'CS302',
       ]);
-      expect(feed.changeCount, 2);
+      expect(feed.changeCount, 1);
     });
 
     test(
@@ -33,6 +33,8 @@ void main() {
           'u2',
           'u1',
           'u3',
+          'u11',
+          'u5',
           'u8',
           'u7',
           'u4',
@@ -44,9 +46,9 @@ void main() {
     test('recentUpdates leaves out other courses and old updates', () {
       final updates = SampleData(testNow).updates;
 
-      final recent = recentUpdates(updates, ['CS210'], testNow);
+      final recent = recentUpdates(updates, ['CS360'], testNow);
 
-      expect(recent.map((u) => u.id), ['u11', 'u5']);
+      expect(recent.map((u) => u.id), ['u2', 'u11', 'u5']);
     });
   });
 }

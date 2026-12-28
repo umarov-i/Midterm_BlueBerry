@@ -10,17 +10,17 @@ import 'helpers.dart';
 
 void main() {
   testWidgets('shows the course header and the Updates tab', (tester) async {
-    await pumpScreen(tester, const CourseDetailScreen(courseId: 'CS301'));
+    await pumpScreen(tester, const CourseDetailScreen(courseId: 'SE202'));
 
     expect(find.text('Mobile Programming'), findsOneWidget);
-    expect(find.text('Prof. Akmal Karimov'), findsOneWidget);
-    expect(find.text('Mon, Wed · 10:00–11:20'), findsOneWidget);
+    expect(find.text('Prof. Muhammadali Khayotov'), findsOneWidget);
+    expect(find.text('Tue, Thu · 08:30–10:30'), findsOneWidget);
     expect(find.text('Updates  5'), findsOneWidget);
     expect(find.text('Class cancelled'), findsOneWidget);
   });
 
   testWidgets('the Deadlines tab lists upcoming deadlines', (tester) async {
-    await pumpScreen(tester, const CourseDetailScreen(courseId: 'CS301'));
+    await pumpScreen(tester, const CourseDetailScreen(courseId: 'SE202'));
 
     await tester.tap(find.text('Deadlines  2'));
     await tester.pumpAndSettle();
@@ -33,7 +33,7 @@ void main() {
   testWidgets('a new post shows up at the top of Updates', (tester) async {
     final container = await pumpScreen(
       tester,
-      const CourseDetailScreen(courseId: 'CS301'),
+      const CourseDetailScreen(courseId: 'SE202'),
     );
 
     await container
@@ -41,7 +41,7 @@ void main() {
         .add(
           CourseUpdate(
             id: 'new',
-            courseId: 'CS301',
+            courseId: 'SE202',
             type: UpdateType.roomChange,
             message: 'Same time.',
             postedAt: testNow,
@@ -72,7 +72,7 @@ void main() {
     final repository = FlakyRepository();
     await pumpScreen(
       tester,
-      const CourseDetailScreen(courseId: 'CS301'),
+      const CourseDetailScreen(courseId: 'SE202'),
       repository: repository,
     );
     expect(find.text('Retry'), findsOneWidget);

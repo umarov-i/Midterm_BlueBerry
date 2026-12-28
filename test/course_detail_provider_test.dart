@@ -12,11 +12,11 @@ void main() {
     () async {
       final container = makeContainer();
 
-      final detail = await container.read(courseDetailProvider('CS301').future);
+      final detail = await container.read(courseDetailProvider('SE202').future);
 
       expect(detail.course?.title, 'Mobile Programming');
-      expect(detail.scheduleText, 'Mon, Wed · 10:00–11:20');
-      expect(detail.roomText, 'Usually A-101, Building A');
+      expect(detail.scheduleText, 'Tue, Thu · 08:30–10:30');
+      expect(detail.roomText, 'Usually MATH305, Building MATH');
       expect(detail.updates.map((u) => u.id), ['u1', 'u7', 'u4', 'u9', 'u10']);
       expect(detail.deadlines.map((d) => d.headline), [
         'Lab 3 submission',
