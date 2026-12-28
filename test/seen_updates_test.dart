@@ -43,13 +43,13 @@ void main() {
     await pumpApp(tester, storage: storage);
     await tester.pumpAndSettle();
     final card = find.ancestor(
-      of: find.text('Moved to B-204'),
+      of: find.text('Moved to MATH109'),
       matching: find.byType(Card),
     );
     final newMark = find.descendant(of: card, matching: find.text('NEW'));
     expect(newMark, findsOneWidget);
 
-    await tester.tap(find.text('Moved to B-204'));
+    await tester.tap(find.text('Moved to MATH109'));
     await tester.pumpAndSettle();
 
     expect(newMark, findsNothing);

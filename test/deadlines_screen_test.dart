@@ -15,8 +15,8 @@ void main() {
   ) async {
     await pumpScreen(tester, const DeadlinesScreen());
 
-    expect(find.byType(FilterChip), findsNWidgets(4));
-    expect(find.text('5 upcoming · soonest first'), findsOneWidget);
+    expect(find.byType(FilterChip), findsNWidgets(6));
+    expect(find.text('6 upcoming · soonest first'), findsOneWidget);
     expect(find.text('THIS WEEK'), findsOneWidget);
     expect(find.text('Lab 3 submission'), findsOneWidget);
   });
@@ -24,7 +24,7 @@ void main() {
   testWidgets('a course chip shows only that course', (tester) async {
     await pumpScreen(tester, const DeadlinesScreen());
 
-    await tester.tap(find.widgetWithText(FilterChip, 'MATH201'));
+    await tester.tap(find.widgetWithText(FilterChip, 'CS331'));
     await tester.pumpAndSettle();
 
     expect(find.text('2 upcoming · soonest first'), findsOneWidget);
@@ -45,8 +45,8 @@ void main() {
       user: SampleData.professor,
     );
 
-    expect(find.byType(FilterChip), findsNWidgets(3));
-    expect(find.text('Assignment 2'), findsOneWidget);
+    expect(find.byType(FilterChip), findsNWidgets(2));
+    expect(find.text('Lab 3 submission'), findsOneWidget);
     expect(find.text('Problem set 4'), findsNothing);
   });
 
@@ -59,7 +59,7 @@ void main() {
     final screen = tester.widget<CourseDetailScreen>(
       find.byType(CourseDetailScreen),
     );
-    expect(screen.courseId, 'PHYS110');
+    expect(screen.courseId, 'CS302');
   });
 
   testWidgets('an error shows Retry, and Retry loads the list', (tester) async {
