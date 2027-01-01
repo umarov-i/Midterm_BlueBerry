@@ -56,4 +56,16 @@ void main() {
     expect(updates.first.id, 'new');
     expect(updates.length, data.updates.length + 1);
   });
+
+  test('no update is posted in the future, even early in the morning', () {
+    final early = DateTime(2026, 12, 14, 0, 10);
+    final posted = [
+      for (final update in SampleData(early).updates) update.postedAt,
+    ];
+
+    for (var i = 0; i < posted.length; i++) {
+      expect(posted[i].isAfter(early), isFalse);
+      if (i > 0) expect(posted[i].isAfter(posted[i - 1]), isFalse);
+    }
+  });
 }

@@ -15,7 +15,11 @@ import 'edupage_timetable.dart';
 /// The real weekly timetable, with sample updates built around [now], so
 /// the demo always has fresh posts and upcoming deadlines.
 class SampleData {
-  SampleData(DateTime now) : _today = DateTime(now.year, now.month, now.day);
+  SampleData(DateTime now)
+    : _now = now,
+      _today = DateTime(now.year, now.month, now.day);
+
+  final DateTime _now;
 
   final DateTime _today;
 
@@ -184,7 +188,7 @@ class SampleData {
         courseId: 'CS360',
         type: UpdateType.roomChange,
         message: 'The projector in ${moved.room} is broken. Same time.',
-        postedAt: _at(0, 7, 40),
+        postedAt: _postedToday(7, 40, minutesAgo: 5),
         affectedDate: movedDay,
         newRoom: _freeRoomDuring(moved),
         seenCount: 24,
@@ -194,7 +198,7 @@ class SampleData {
         courseId: 'SE202',
         type: UpdateType.cancellation,
         message: 'No class this time. We will make it up next week.',
-        postedAt: _at(0, 6, 17),
+        postedAt: _postedToday(6, 17, minutesAgo: 30),
         affectedDate: cancelledDay,
         seenCount: 41,
       ),
@@ -288,6 +292,14 @@ class SampleData {
   }
 
   /// A time [days] after today, e.g. _at(1, 18, 0) is tomorrow at 18:00.
+  /// Today at [hour]:[minute], or [minutesAgo] before now if that time is
+  /// still to come, so no update is posted in the future.
+  DateTime _postedToday(int hour, int minute, {required int minutesAgo}) {
+    final planned = _at(0, hour, minute);
+    final recent = _now.subtract(Duration(minutes: minutesAgo));
+    return planned.isAfter(recent) ? recent : planned;
+  }
+
   DateTime _at(int days, int hour, int minute) {
     return DateTime(_today.year, _today.month, _today.day + days, hour, minute);
   }
