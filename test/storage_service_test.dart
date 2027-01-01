@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:blueberry/data/sample_data.dart';
@@ -41,6 +42,35 @@ void main() {
 
       expect(storage.loadSeenUpdates('a@newuu.uz'), {'u1', 'u2'});
       expect(storage.loadSeenUpdates('b@newuu.uz'), isEmpty);
+    });
+
+    test('saves the theme, which stays after a restart', () async {
+      // Nothing picked yet: the same as the phone.
+      expect(storage.loadThemeMode(), ThemeMode.system);
+
+      await storage.saveThemeMode(ThemeMode.light);
+      expect(storage.loadThemeMode(), ThemeMode.light);
+
+      final restarted = PrefsStorageService(
+        await SharedPreferences.getInstance(),
+      );
+      expect(restarted.loadThemeMode(), ThemeMode.light);
+    });
+
+    test('the theme stays after Sign out', () async {
+      await storage.saveUser(SampleData.student);
+      await storage.saveThemeMode(ThemeMode.dark);
+
+      await storage.clearUser();
+
+      expect(storage.loadThemeMode(), ThemeMode.dark);
+    });
+
+    test('an unknown saved theme means the same as the phone', () async {
+      SharedPreferences.setMockInitialValues({'themeMode': 'sepia'});
+      storage = PrefsStorageService(await SharedPreferences.getInstance());
+
+      expect(storage.loadThemeMode(), ThemeMode.system);
     });
   });
 }
