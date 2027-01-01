@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
@@ -204,11 +205,19 @@ class _CourseHeadline extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         if (code case final code?) ...[
-          GestureDetector(
-            onTap: onCourseTap,
-            child: Text(
-              code,
-              style: style?.copyWith(color: context.colors.primary),
+          // For screen readers, a tap expands the card and opening the course
+          // is an extra action.
+          Semantics(
+            customSemanticsActions: {
+              const CustomSemanticsAction(label: 'Open course'): ?onCourseTap,
+            },
+            child: GestureDetector(
+              excludeFromSemantics: true,
+              onTap: onCourseTap,
+              child: Text(
+                code,
+                style: style?.copyWith(color: context.colors.primary),
+              ),
             ),
           ),
           Text(' · ', style: style?.copyWith(color: context.colors.textMuted)),

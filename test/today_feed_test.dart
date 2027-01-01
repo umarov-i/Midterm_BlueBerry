@@ -5,6 +5,7 @@ import 'package:blueberry/data/sample_data.dart';
 import 'package:blueberry/models/course_update.dart';
 import 'package:blueberry/providers/updates_provider.dart';
 import 'package:blueberry/screens/course_detail_screen.dart';
+import 'package:blueberry/screens/home_shell.dart';
 import 'package:blueberry/screens/post_update_screen.dart';
 import 'package:blueberry/screens/today_feed_screen.dart';
 
@@ -107,5 +108,31 @@ void main() {
     expect(container.read(updatesProvider).requireValue.first.id, 'new');
     expect(find.text('Office hours move to 16:00.'), findsOneWidget);
     expect(find.text('Posted to SE202'), findsOneWidget);
+  });
+
+  testWidgets('"Posted to SE202" does not cover the + button', (tester) async {
+    await pumpScreen(tester, const HomeShell(), user: SampleData.professor);
+    final button = find.byType(FloatingActionButton);
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    final update = CourseUpdate(
+      id: 'new',
+      courseId: 'SE202',
+      type: UpdateType.note,
+      message: 'Office hours move to 16:00.',
+      postedAt: testNow,
+    );
+    tester.state<NavigatorState>(find.byType(Navigator)).pop(update);
+    await tester.pumpAndSettle();
+
+    final message = find.ancestor(
+      of: find.text('Posted to SE202'),
+      matching: find.byType(Material),
+    );
+    expect(
+      tester.getRect(message.first).overlaps(tester.getRect(button)),
+      isFalse,
+    );
   });
 }
