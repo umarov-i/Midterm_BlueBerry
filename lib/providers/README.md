@@ -14,6 +14,7 @@ Shared by several screens:
 - `timetable_provider.dart`: `timetableProvider` (every weekly class) and `roomsProvider` (every classroom).
 - `updates_provider.dart`: `updatesProvider`, every update, newest first. `add(update)` saves a new post and puts it on top, so the Today feed, Course detail and Deadlines all show it at once.
 - `schedule_provider.dart`: `todayScheduleProvider`, today's classes with today's room changes and cancellations applied, and the pure function `scheduleForDay` behind it.
+- `theme_mode_provider.dart`: `themeModeProvider`, the theme picked with the theme button: light, dark, or the same as the phone. `pick(mode)` switches the app at once and saves it on the phone.
 
 One per screen:
 
