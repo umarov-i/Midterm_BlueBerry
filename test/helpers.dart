@@ -148,6 +148,7 @@ class FlakyRepository implements CampusRepository {
 class MemoryStorage implements StorageService {
   AppUser? user;
   final Map<String, Set<String>> seen = {};
+  ThemeMode themeMode = ThemeMode.system;
 
   @override
   AppUser? loadUser() => user;
@@ -165,4 +166,10 @@ class MemoryStorage implements StorageService {
   Future<void> saveSeenUpdates(String userId, Set<String> updateIds) async {
     seen[userId] = {...updateIds};
   }
+
+  @override
+  ThemeMode loadThemeMode() => themeMode;
+
+  @override
+  Future<void> saveThemeMode(ThemeMode mode) async => themeMode = mode;
 }

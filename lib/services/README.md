@@ -6,7 +6,7 @@ Code that talks to the outside world: the REST API, the cloud AI model and the p
 
 - `api_client.dart`: `ApiClient`, which calls the REST API in `backend/` with the `http` package (`fetchCourses`, `fetchRooms`, `fetchTimetable`, `fetchUpdates`, `postUpdate`) and parses the JSON with the models' `fromJson`. An error status, invalid JSON or no answer within 10 seconds throws `ApiException`.
 - `ai_service.dart`: `AiService`, which sends the day's updates to the Claude API (model `claude-opus-5-5`, Anthropic's Messages API over HTTP) and returns a two or three sentence summary. `buildSummaryPrompt`, `buildRequestBody` and `readSummary` are separate functions, so they are unit tested without the network. The key comes from `--dart-define=AI_API_KEY=...` and is never in the code. Problems such as a wrong key, a busy service or a declined request throw `AiException` with a message for the user.
-- `storage_service.dart`: `StorageService`, what the app saves on the phone (the signed-in user, and the updates each user has opened), and `PrefsStorageService`, which saves it with `shared_preferences`.
+- `storage_service.dart`: `StorageService`, what the app saves on the phone (the signed-in user, the updates each user has opened, and the theme picked on the phone: light, dark or the same as the phone), and `PrefsStorageService`, which saves it with `shared_preferences`.
 
 ## Flow
 
