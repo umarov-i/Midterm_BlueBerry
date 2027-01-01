@@ -16,7 +16,7 @@ All Dart code of the BlueBerry app. Code is split by responsibility: data classe
 - `screens/`: one file per screen, plus the home shell with the bottom navigation bar
 - `widgets/`: widgets that more than one screen uses, such as the update card
 - `utils/`: small pure functions: date formatting and form validators
-- `theme/`: `AppColors` and the dark `ThemeData`
+- `theme/`: `AppColors` (the light and dark colors) and the light and dark `ThemeData`
 
 ## Flow
 
