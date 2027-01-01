@@ -18,7 +18,9 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
 
   static const _tabs = [
-    TodayFeedScreen(),
+    // Its own messenger, so "Posted to SE202" shows above the + button
+    // instead of over it.
+    ScaffoldMessenger(child: TodayFeedScreen()),
     DeadlinesScreen(),
     FreeRoomsScreen(),
   ];
