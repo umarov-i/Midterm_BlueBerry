@@ -9,18 +9,18 @@ import 'helpers.dart';
 
 void main() {
   testWidgets('shows the room, its status and its classes', (tester) async {
-    await pumpScreen(tester, const RoomScheduleScreen(room: 'B-204'));
+    await pumpScreen(tester, const RoomScheduleScreen(room: 'MATH109'));
 
-    expect(find.text('B-204'), findsOneWidget);
-    expect(find.text('Building B · 40 seats · Mon, Dec 14'), findsOneWidget);
-    expect(find.text('Free until 13:00'), findsOneWidget);
-    expect(find.text('FREE NOW'), findsOneWidget);
-    expect(find.text('ENG105'), findsOneWidget);
-    expect(find.text('13:00–14:20 · moved here today'), findsOneWidget);
+    expect(find.text('MATH109'), findsOneWidget);
+    expect(find.text('Building MATH · 30 seats · Mon, Dec 14'), findsOneWidget);
+    expect(find.text('In use until 11:30'), findsOneWidget);
+    expect(find.text('IN USE'), findsOneWidget);
+    expect(find.text('CS360'), findsOneWidget);
+    expect(find.text('08:30–10:30 · moved here today'), findsOneWidget);
   });
 
   testWidgets('a line marks the current time', (tester) async {
-    await pumpScreen(tester, const RoomScheduleScreen(room: 'B-204'));
+    await pumpScreen(tester, const RoomScheduleScreen(room: 'MATH109'));
 
     expect(find.byKey(const Key('nowLine')), findsOneWidget);
   });
@@ -37,7 +37,7 @@ void main() {
     final repository = FlakyRepository();
     await pumpScreen(
       tester,
-      const RoomScheduleScreen(room: 'A-101'),
+      const RoomScheduleScreen(room: 'MATH207'),
       repository: repository,
     );
     expect(find.text('Retry'), findsOneWidget);
