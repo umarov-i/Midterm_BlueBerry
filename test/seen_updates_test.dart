@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:blueberry/data/sample_data.dart';
 import 'package:blueberry/providers/seen_updates_provider.dart';
+import 'package:blueberry/screens/course_detail_screen.dart';
 import 'package:blueberry/screens/home_shell.dart';
 import 'package:blueberry/screens/login_screen.dart';
 
@@ -54,5 +55,21 @@ void main() {
 
     expect(newMark, findsNothing);
     expect(storage.seen[SampleData.student.id], {'u2'});
+  });
+
+  testWidgets('a screen reader tap opens the update, not the course', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final storage = MemoryStorage()..user = SampleData.student;
+    await pumpApp(tester, storage: storage);
+    await tester.pumpAndSettle();
+
+    tester.semantics.tap(find.semantics.byLabel(RegExp('Moved to MATH109')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CourseDetailScreen), findsNothing);
+    expect(storage.seen[SampleData.student.id], {'u2'});
+    semantics.dispose();
   });
 }
