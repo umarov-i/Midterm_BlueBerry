@@ -102,11 +102,12 @@ class _RoomGrid extends StatelessWidget {
       children: [
         Expanded(
           child: GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              mainAxisExtent: 128,
+              // Room for a label on two lines, also with larger system text.
+              mainAxisExtent: 32 + MediaQuery.textScalerOf(context).scale(112),
             ),
             itemCount: rooms.length,
             itemBuilder: (context, index) => _RoomCard(
@@ -124,7 +125,7 @@ class _RoomGrid extends StatelessWidget {
   }
 }
 
-/// "A-101 / Building A · 60 seats / Free until 14:30". Green when free for
+/// "MATH207 / MATH · 30 seats / Free until 14:30". Green when free for
 /// an hour or more, amber for less.
 class _RoomCard extends StatelessWidget {
   const _RoomCard({super.key, required this.free});
@@ -157,7 +158,7 @@ class _RoomCard extends StatelessWidget {
               Text(room.name, style: textTheme.titleLarge),
               const SizedBox(height: 2),
               Text(
-                'Building ${room.building} · ${room.seats} seats',
+                '${room.building} · ${room.seats} seats',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.bodyMedium,
@@ -165,7 +166,7 @@ class _RoomCard extends StatelessWidget {
               const Spacer(),
               Text(
                 free.label,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.bodyLarge?.copyWith(
                   color: color,
