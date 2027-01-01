@@ -31,7 +31,7 @@ class CourseDetailScreen extends ConsumerWidget {
         title: Text(
           'Course',
           style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(color: AppColors.textMuted),
+              ?.copyWith(color: context.colors.textMuted),
         ),
       ),
       body: SafeArea(
@@ -94,7 +94,7 @@ class _Header extends StatelessWidget {
           Text(
             course?.code ?? detail.courseId,
             style: textTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
+              color: context.colors.primary,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
             ),
@@ -105,7 +105,9 @@ class _Header extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'Prof. ${course.professorName}',
-              style: textTheme.bodyLarge?.copyWith(color: AppColors.textMuted),
+              style: textTheme.bodyLarge?.copyWith(
+                color: context.colors.textMuted,
+              ),
             ),
           ],
           if (schedule != null) ...[
@@ -118,12 +120,12 @@ class _Header extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
+                        color: context.colors.primarySoft,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.schedule,
-                        color: AppColors.primary,
+                        color: context.colors.primary,
                       ),
                     ),
                     const SizedBox(width: 14),

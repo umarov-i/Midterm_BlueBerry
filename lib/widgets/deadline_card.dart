@@ -35,9 +35,15 @@ class DeadlineCard extends StatelessWidget {
     final due = deadline.dueAt!;
     final urgency = urgencyOf(due, now);
     final (pillText, pillBackground) = switch (urgency) {
-      Urgency.urgent => (AppColors.cancelled, AppColors.cancelledSoft),
-      Urgency.soon => (AppColors.roomChange, AppColors.roomChangeSoft),
-      Urgency.later => (AppColors.textMuted, AppColors.surfaceRaised),
+      Urgency.urgent => (
+        context.colors.cancelled,
+        context.colors.cancelledSoft,
+      ),
+      Urgency.soon => (
+        context.colors.roomChange,
+        context.colors.roomChangeSoft,
+      ),
+      Urgency.later => (context.colors.textMuted, context.colors.surfaceRaised),
     };
 
     return Card(
@@ -45,8 +51,8 @@ class DeadlineCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
           color: urgency == Urgency.urgent
-              ? AppColors.cancelled
-              : AppColors.border,
+              ? context.colors.cancelled
+              : context.colors.border,
         ),
       ),
       child: InkWell(
@@ -69,8 +75,8 @@ class DeadlineCard extends StatelessWidget {
                           if (showCourse) ...[
                             TextSpan(
                               text: deadline.courseId,
-                              style: const TextStyle(
-                                color: AppColors.primary,
+                              style: TextStyle(
+                                color: context.colors.primary,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -128,7 +134,7 @@ class _DateBox extends StatelessWidget {
       width: 56,
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
+        color: context.colors.surfaceRaised,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(

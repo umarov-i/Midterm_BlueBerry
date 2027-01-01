@@ -52,7 +52,7 @@ class _DeadlinesScreenState extends ConsumerState<DeadlinesScreen> {
                         ? 'Soonest first'
                         : '$count upcoming · soonest first',
                     style: textTheme.bodyLarge?.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.colors.textMuted,
                     ),
                   ),
                 ],

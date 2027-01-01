@@ -132,8 +132,8 @@ class _StatusCard extends StatelessWidget {
       subtitle = 'No more classes here today';
     }
     final (color, background) = current == null
-        ? (AppColors.free, AppColors.freeSoft)
-        : (AppColors.cancelled, AppColors.cancelledSoft);
+        ? (context.colors.free, context.colors.freeSoft)
+        : (context.colors.cancelled, context.colors.cancelledSoft);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -160,7 +160,7 @@ class _StatusCard extends StatelessWidget {
           const SizedBox(width: 8),
           DecoratedBox(
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: context.colors.background,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Padding(
@@ -208,7 +208,7 @@ class _EntryRow extends StatelessWidget {
                 child: Text(
                   formatMinuteOfDay(entry.startMinute),
                   style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.textFaint),
+                      ?.copyWith(color: context.colors.textFaint),
                 ),
               ),
               Expanded(
@@ -261,9 +261,9 @@ class _LessonBlock extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -291,16 +291,16 @@ class _FreeBlock extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.freeSoft,
+        color: context.colors.freeSoft,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.free),
+        border: Border.all(color: context.colors.free),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             'Free',
-            style: textTheme.titleMedium?.copyWith(color: AppColors.free),
+            style: textTheme.titleMedium?.copyWith(color: context.colors.free),
           ),
           const SizedBox(height: 2),
           Text(
@@ -332,12 +332,12 @@ class _NowLine extends StatelessWidget {
         Container(
           width: 12,
           height: 12,
-          decoration: const BoxDecoration(
-            color: AppColors.primary,
+          decoration: BoxDecoration(
+            color: context.colors.primary,
             shape: BoxShape.circle,
           ),
         ),
-        Expanded(child: Container(height: 2, color: AppColors.primary)),
+        Expanded(child: Container(height: 2, color: context.colors.primary)),
       ],
     );
   }

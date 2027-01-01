@@ -261,15 +261,18 @@ class _TypePicker extends StatelessWidget {
           runSpacing: 12,
           children: [
             for (final type in UpdateType.values)
-              SizedBox(width: chipWidth, child: _typeChip(type)),
+              SizedBox(
+                width: chipWidth,
+                child: _typeChip(context.colors, type),
+              ),
           ],
         );
       },
     );
   }
 
-  Widget _typeChip(UpdateType type) {
-    final (color, background) = updateTypeColors(type);
+  Widget _typeChip(AppColors colors, UpdateType type) {
+    final (color, background) = updateTypeColors(colors, type);
     final isSelected = type == selected;
     return ChoiceChip(
       label: SizedBox(
@@ -280,13 +283,13 @@ class _TypePicker extends StatelessWidget {
       onSelected: (_) => onSelected(type),
       selectedColor: background,
       side: BorderSide(
-        color: isSelected ? color : AppColors.inputBorder,
+        color: isSelected ? color : colors.inputBorder,
         width: 1.5,
       ),
       labelStyle: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w600,
-        color: isSelected ? color : AppColors.textMuted,
+        color: isSelected ? color : colors.textMuted,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -319,7 +322,7 @@ class _PickerField extends StatelessWidget {
       onTap: onTap,
       validator: validator,
       decoration: InputDecoration(
-        suffixIcon: Icon(icon, color: AppColors.textMuted),
+        suffixIcon: Icon(icon, color: context.colors.textMuted),
       ),
     );
   }
@@ -336,8 +339,10 @@ class _Label extends StatelessWidget {
       padding: const EdgeInsets.only(top: 18, bottom: 10),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.titleSmall
-            ?.copyWith(color: AppColors.textMuted, fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          color: context.colors.textMuted,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

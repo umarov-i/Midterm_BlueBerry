@@ -51,7 +51,7 @@ class _FreeRoomsScreenState extends ConsumerState<FreeRoomsScreen> {
                   if (count != null) '$count free',
                 ].join(' · '),
                 style: textTheme.bodyLarge?.copyWith(
-                  color: AppColors.textMuted,
+                  color: context.colors.textMuted,
                 ),
               ),
               const SizedBox(height: 16),
@@ -135,8 +135,8 @@ class _RoomCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final (color, background) = free.isLong
-        ? (AppColors.free, AppColors.freeSoft)
-        : (AppColors.roomChange, AppColors.roomChangeSoft);
+        ? (context.colors.free, context.colors.freeSoft)
+        : (context.colors.roomChange, context.colors.roomChangeSoft);
     final room = free.room;
 
     return Material(
@@ -198,8 +198,8 @@ class _Legend extends StatelessWidget {
       spacing: 24,
       runSpacing: 8,
       children: [
-        item(AppColors.free, '1 hour or more'),
-        item(AppColors.roomChange, 'Less than 1 hour'),
+        item(context.colors.free, '1 hour or more'),
+        item(context.colors.roomChange, 'Less than 1 hour'),
       ],
     );
   }
