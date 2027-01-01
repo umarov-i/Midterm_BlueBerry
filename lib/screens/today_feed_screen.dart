@@ -172,7 +172,7 @@ class _Header extends StatelessWidget {
                   Text(
                     isProfessor ? '$weekday · Professor' : weekday,
                     style: textTheme.bodyLarge?.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.colors.textMuted,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -186,7 +186,7 @@ class _Header extends StatelessWidget {
             if (user != null) _Avatar(user: user!),
             IconButton(
               tooltip: 'Sign out',
-              color: AppColors.textMuted,
+              color: context.colors.textMuted,
               icon: const Icon(Icons.logout),
               onPressed: onSignOut,
             ),
@@ -217,7 +217,9 @@ class _Avatar extends StatelessWidget {
     final professor = user.isProfessor;
     return CircleAvatar(
       radius: 28,
-      backgroundColor: professor ? AppColors.freeSoft : AppColors.primarySoft,
+      backgroundColor: professor
+          ? context.colors.freeSoft
+          : context.colors.primarySoft,
       child: Text(
         user.initials,
         style: Theme.of(context).textTheme.titleMedium
@@ -241,7 +243,7 @@ class _ChangesBanner extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: Row(
           children: [
-            const Icon(Icons.circle, size: 10, color: AppColors.roomChange),
+            Icon(Icons.circle, size: 10, color: context.colors.roomChange),
             const SizedBox(width: 12),
             Expanded(
               child: Text.rich(
@@ -249,8 +251,8 @@ class _ChangesBanner extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: count == 1 ? '1 change' : '$count changes',
-                      style: const TextStyle(
-                        color: AppColors.text,
+                      style: TextStyle(
+                        color: context.colors.text,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -258,7 +260,7 @@ class _ChangesBanner extends StatelessWidget {
                   ],
                 ),
                 style: textTheme.bodyLarge?.copyWith(
-                  color: AppColors.textMuted,
+                  color: context.colors.textMuted,
                 ),
               ),
             ),
@@ -281,7 +283,7 @@ class _ClassesRow extends StatelessWidget {
       return Text(
         'No classes today',
         style: Theme.of(context).textTheme.bodyLarge
-            ?.copyWith(color: AppColors.textMuted),
+            ?.copyWith(color: context.colors.textMuted),
       );
     }
     // A user has only a few classes a day, so a Row is enough here.
@@ -314,17 +316,17 @@ class _ClassCard extends StatelessWidget {
     final moved = scheduled.isMoved;
 
     final (status, statusColor) = cancelled
-        ? ('Cancelled', AppColors.cancelled)
+        ? ('Cancelled', context.colors.cancelled)
         : moved
-        ? ('→ ${scheduled.room}', AppColors.roomChange)
-        : (scheduled.room, AppColors.textMuted);
+        ? ('→ ${scheduled.room}', context.colors.roomChange)
+        : (scheduled.room, context.colors.textMuted);
 
     return Material(
-      color: moved ? AppColors.roomChangeSoft : AppColors.surface,
+      color: moved ? context.colors.roomChangeSoft : context.colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: moved ? AppColors.roomChange : AppColors.border,
+          color: moved ? context.colors.roomChange : context.colors.border,
           width: moved ? 1.5 : 1,
         ),
       ),
@@ -344,7 +346,9 @@ class _ClassCard extends StatelessWidget {
               Text(
                 formatMinuteOfDay(scheduled.startMinute),
                 style: textTheme.bodyMedium?.copyWith(
-                  color: cancelled ? AppColors.textFaint : AppColors.textMuted,
+                  color: cancelled
+                      ? context.colors.textFaint
+                      : context.colors.textMuted,
                 ),
               ),
               const SizedBox(height: 2),
@@ -352,9 +356,11 @@ class _ClassCard extends StatelessWidget {
                 scheduled.courseId,
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: cancelled ? AppColors.textFaint : AppColors.text,
+                  color: cancelled
+                      ? context.colors.textFaint
+                      : context.colors.text,
                   decoration: cancelled ? TextDecoration.lineThrough : null,
-                  decorationColor: AppColors.textFaint,
+                  decorationColor: context.colors.textFaint,
                 ),
               ),
               const SizedBox(height: 2),

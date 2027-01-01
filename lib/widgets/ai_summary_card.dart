@@ -24,7 +24,7 @@ class AiSummaryCard extends ConsumerWidget {
         alignment: Alignment.centerLeft,
         child: OutlinedButton.icon(
           onPressed: notifier.summarize,
-          icon: const Icon(Icons.auto_awesome, color: AppColors.primary),
+          icon: Icon(Icons.auto_awesome, color: context.colors.primary),
           label: const Text('Summarize today'),
         ),
       );
@@ -33,7 +33,7 @@ class AiSummaryCard extends ConsumerWidget {
     final Widget content = switch (summary) {
       AsyncData(value: '') => Text(
         'Nothing changed today',
-        style: textTheme.bodyLarge?.copyWith(color: AppColors.textMuted),
+        style: textTheme.bodyLarge?.copyWith(color: context.colors.textMuted),
       ),
       AsyncData(:final value?) => Text(value, style: textTheme.bodyLarge),
       AsyncError(:final error) => Column(
@@ -43,7 +43,9 @@ class AiSummaryCard extends ConsumerWidget {
             error is AiException
                 ? error.message
                 : "Couldn't reach the AI service. Check your connection.",
-            style: textTheme.bodyLarge?.copyWith(color: AppColors.cancelled),
+            style: textTheme.bodyLarge?.copyWith(
+              color: context.colors.cancelled,
+            ),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -73,10 +75,10 @@ class AiSummaryCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.auto_awesome,
                   size: 18,
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                 ),
                 const SizedBox(width: 8),
                 Text('AI SUMMARY', style: textTheme.labelMedium),

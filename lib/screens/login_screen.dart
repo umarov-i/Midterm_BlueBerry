@@ -62,7 +62,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       textAlign: TextAlign.center,
                       style: textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: AppColors.text,
+                        color: context.colors.text,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -71,7 +71,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       'for your NewUU courses, in one feed.',
                       textAlign: TextAlign.center,
                       style: textTheme.bodyLarge?.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.colors.textMuted,
                       ),
                     ),
                     const SizedBox(height: 36),
@@ -120,7 +120,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           tooltip: _hidePassword
                               ? 'Show password'
                               : 'Hide password',
-                          color: AppColors.textMuted,
+                          color: context.colors.textMuted,
                           icon: Icon(
                             _hidePassword
                                 ? Icons.visibility_outlined
@@ -136,7 +136,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Text(
                       'Use your @newuu.uz email · at least 6 characters',
                       style: textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textFaint,
+                        color: context.colors.textFaint,
                       ),
                     ),
                     const SizedBox(height: 30),
@@ -166,8 +166,10 @@ class _FieldLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.titleSmall
-            ?.copyWith(color: AppColors.textMuted, fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          color: context.colors.textMuted,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -183,23 +185,25 @@ class _BlueBerryLogo extends StatelessWidget {
       width: 76,
       height: 76,
       decoration: BoxDecoration(
-        color: AppColors.primarySoft,
+        color: context.colors.primarySoft,
         borderRadius: BorderRadius.circular(22),
       ),
-      child: const CustomPaint(painter: _BerryPainter()),
+      child: CustomPaint(painter: _BerryPainter(context.colors.primary)),
     );
   }
 }
 
 class _BerryPainter extends CustomPainter {
-  const _BerryPainter();
+  const _BerryPainter(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height * 0.53);
     final radius = size.width * 0.2;
 
-    canvas.drawCircle(center, radius, Paint()..color = AppColors.primary);
+    canvas.drawCircle(center, radius, Paint()..color = color);
     canvas.drawCircle(
       center + Offset(-radius * 0.45, -radius * 0.35),
       radius * 0.22,
@@ -213,7 +217,7 @@ class _BerryPainter extends CustomPainter {
     canvas.drawPath(
       crown,
       Paint()
-        ..color = AppColors.primary
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5
         ..strokeCap = StrokeCap.round
@@ -222,5 +226,5 @@ class _BerryPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_BerryPainter oldDelegate) => oldDelegate.color != color;
 }

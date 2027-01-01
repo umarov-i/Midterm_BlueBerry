@@ -49,8 +49,12 @@ void main() {
   });
 
   test('cancellations are red and room changes amber', () {
-    expect(updateTypeColors(UpdateType.cancellation).$1, AppColors.cancelled);
-    expect(updateTypeColors(UpdateType.roomChange).$1, AppColors.roomChange);
+    for (final colors in [AppColors.light, AppColors.dark]) {
+      final (cancelled, _) = updateTypeColors(colors, UpdateType.cancellation);
+      final (roomChange, _) = updateTypeColors(colors, UpdateType.roomChange);
+      expect(cancelled, colors.cancelled);
+      expect(roomChange, colors.roomChange);
+    }
   });
 
   testWidgets('AsyncValueView shows a spinner while loading', (tester) async {

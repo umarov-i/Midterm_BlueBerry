@@ -63,7 +63,7 @@ class ErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CenteredMessage(
       icon: Icons.cloud_off_outlined,
-      iconColor: AppColors.cancelled,
+      iconColor: context.colors.cancelled,
       message: message,
       action: OutlinedButton.icon(
         onPressed: onRetry,
@@ -89,7 +89,7 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CenteredMessage(
       icon: icon,
-      iconColor: AppColors.textFaint,
+      iconColor: context.colors.textFaint,
       message: message,
     );
   }

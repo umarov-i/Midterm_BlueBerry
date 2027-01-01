@@ -13,7 +13,7 @@ class UpdateTypeTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (color, background) = updateTypeColors(type);
+    final (color, background) = updateTypeColors(context.colors, type);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: background,
@@ -30,13 +30,14 @@ class UpdateTypeTag extends StatelessWidget {
   }
 }
 
-/// The text color and background color for an update type. Update cards use
-/// the text color for their left border too.
-(Color, Color) updateTypeColors(UpdateType type) {
+/// The text color and background color for an update type, from [colors], the
+/// current theme's set. Update cards use the text color for their left border
+/// too.
+(Color, Color) updateTypeColors(AppColors colors, UpdateType type) {
   return switch (type) {
-    UpdateType.cancellation => (AppColors.cancelled, AppColors.cancelledSoft),
-    UpdateType.roomChange => (AppColors.roomChange, AppColors.roomChangeSoft),
-    UpdateType.deadline => (AppColors.deadline, AppColors.deadlineSoft),
-    UpdateType.note => (AppColors.note, AppColors.noteSoft),
+    UpdateType.cancellation => (colors.cancelled, colors.cancelledSoft),
+    UpdateType.roomChange => (colors.roomChange, colors.roomChangeSoft),
+    UpdateType.deadline => (colors.deadline, colors.deadlineSoft),
+    UpdateType.note => (colors.note, colors.noteSoft),
   };
 }

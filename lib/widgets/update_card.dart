@@ -52,7 +52,7 @@ class UpdateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (color, _) = updateTypeColors(update.type);
+    final (color, _) = updateTypeColors(context.colors, update.type);
     final textTheme = Theme.of(context).textTheme;
     final subtitle = update.type == UpdateType.deadline && update.dueAt != null
         ? formatDue(update.dueAt!)
@@ -80,7 +80,7 @@ class UpdateCard extends StatelessWidget {
                   Text(
                     formatPostedAt(update.postedAt, now),
                     style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textFaint,
+                      color: context.colors.textFaint,
                     ),
                   ),
                 ],
@@ -102,7 +102,7 @@ class UpdateCard extends StatelessWidget {
                   child: Text(
                     subtitle,
                     style: textTheme.bodyLarge?.copyWith(
-                      color: AppColors.textMuted,
+                      color: context.colors.textMuted,
                     ),
                   ),
                 ),
@@ -169,12 +169,12 @@ class _NewMark extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.circle, size: 8, color: AppColors.primary),
+          Icon(Icons.circle, size: 8, color: context.colors.primary),
           const SizedBox(width: 6),
           Text(
             'NEW',
             style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: AppColors.primary),
+                ?.copyWith(color: context.colors.primary),
           ),
         ],
       ),
@@ -206,9 +206,12 @@ class _CourseHeadline extends StatelessWidget {
         if (code case final code?) ...[
           GestureDetector(
             onTap: onCourseTap,
-            child: Text(code, style: style?.copyWith(color: AppColors.primary)),
+            child: Text(
+              code,
+              style: style?.copyWith(color: context.colors.primary),
+            ),
           ),
-          Text(' · ', style: style?.copyWith(color: AppColors.textMuted)),
+          Text(' · ', style: style?.copyWith(color: context.colors.textMuted)),
         ],
         Text(headline, style: style),
       ],
@@ -233,7 +236,7 @@ class _SeenBy extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.done_all, size: 18, color: AppColors.free),
+              Icon(Icons.done_all, size: 18, color: context.colors.free),
               const SizedBox(width: 8),
               Text(
                 'Seen by $seen of $total students',
